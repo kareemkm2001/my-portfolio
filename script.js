@@ -71,16 +71,17 @@
 
   /* ---------------- Typed hero ---------------- */
   var CODE = [
-    ['c', "// Hi, I'm Kareem. I build Android & Flutter apps.\n"],
+    ['c', "// Hi, I'm Kareem. I build mobile apps, web systems and IT solutions.\n"],
     ['k', 'package '], ['p', 'dev.kareem.portfolio\n\n'],
     ['a', '@Developer\n'],
     ['k', 'class\n'],
     ['big', 'KareemMustafa'],
-    ['p', '\n    : '], ['t', 'MobileDeveloper'], ['p', '() {\n'],
-    ['k', '    override val '], ['p', 'role = '], ['s', '"Mobile Application Developer"'], ['p', '\n'],
+    ['p', '\n    : '], ['t', 'SoftwareEngineer'], ['p', '() {\n'],
+    ['k', '    override val '], ['p', 'role = '], ['s', '"Software Engineer"'], ['p', '\n'],
     ['k', '    override val '], ['p', 'location = '], ['s', '"Riyadh, Saudi Arabia"'], ['p', '\n'],
-    ['k', '    val '], ['p', 'since = '], ['n', '2021'], ['p', '\n'],
-    ['k', '    val '], ['p', 'stack = '], ['f', 'listOf'], ['p', '('], ['s', '"Kotlin"'], ['p', ', '], ['s', '"Flutter"'], ['p', ', '], ['s', '"Compose"'], ['p', ', '], ['s', '"KMP"'], ['p', ')\n\n'],
+    ['k', '    val '], ['p', 'since = '], ['n', '2022'], ['p', '\n'],
+    ['k', '    val '], ['p', 'stack = '], ['f', 'listOf'], ['p', '('], ['s', '"Flutter"'], ['p', ', '], ['s', '"Kotlin"'], ['p', ', '], ['s', '"Laravel"'], ['p', ', '], ['s', '"iOS"'], ['p', ')\n'],
+    ['k', '    val '], ['p', 'ai = '], ['f', 'listOf'], ['p', '('], ['s', '"Claude"'], ['p', ', '], ['s', '"Cursor"'], ['p', ', '], ['s', '"Codex"'], ['p', ')\n\n'],
     ['k', '    fun '], ['f', 'hire'], ['p', '() = '], ['f', 'contact'], ['p', '('], ['s', '"kareemabunaga@gmail.com"'], ['p', ')\n'],
     ['p', '}']
   ];
@@ -241,7 +242,7 @@
   function buildOutline(sec) {
     var ol = $('#outline');
     ol.innerHTML = '';
-    var heads = $$('h3', sec).slice(0, 9);
+    var heads = $$('h3', sec).filter(function (h) { return !h.closest('.ai-code'); }).slice(0, 9);
     if (sec.id === 'main') heads = [];
     heads.forEach(function (h) {
       var li = document.createElement('li');
@@ -352,6 +353,15 @@
     if (e.key === 'ArrowLeft') openPeek(peekIndex - 1);
   });
 
+  /* ---------------- AI tool cards: glow follows the pointer ---------------- */
+  $$('.tool').forEach(function (t) {
+    t.addEventListener('mousemove', function (e) {
+      var r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
   /* ---------------- Reveal ---------------- */
   function countUp(el) {
     var to = +el.getAttribute('data-to');
@@ -382,7 +392,7 @@
     var n = 0;
     pending = pending.filter(function (el) {
       var b = el.getBoundingClientRect();
-      if (b.top < limit && b.bottom > r.top) { reveal(el, n++); return false; }
+      if (b.top < limit) { reveal(el, b.bottom > r.top ? n++ : 0); return false; }
       return true;
     });
   }
@@ -496,6 +506,7 @@
     items.push(
       { label: '> Run app', hint: 'Gradle', run: function () { $('#run-btn').click(); } },
       { label: '> Toggle theme', hint: 'light / dark', run: toggleTheme },
+      { label: '> AI toolkit', hint: 'Claude, Cursor, Codex', run: function () { goto('ai'); } },
       { label: '> Toggle terminal', hint: 'Ctrl `', run: togglePanel },
       { label: '> Download CV', hint: 'cv.pdf', run: function () { downloadCV(); } },
       { label: '> Email Kareem', hint: 'kareemabunaga@gmail.com', run: function () { window.location.href = 'mailto:kareemabunaga@gmail.com'; } }
@@ -576,21 +587,27 @@
     help: function () {
       print('Available commands:', 'info');
       [
-        ['about', 'who I am'], ['skills', 'what I work with'], ['projects', 'list my apps'],
+        ['about', 'who I am'], ['skills', 'what I work with'], ['ai', 'AI tools I build with'], ['projects', 'list my apps'],
         ['open <n>', 'open project number n'], ['contact', 'how to reach me'], ['cv', 'download my CV'],
-        ['goto <file>', 'jump to main, skills, projects, about or cv'], ['theme', 'switch light or dark'],
+        ['goto <file>', 'jump to main, skills, ai, projects, about or cv'], ['theme', 'switch light or dark'],
         ['run', 'build and launch the app again'], ['clear', 'clear the terminal']
       ].forEach(function (c) { print('  ' + (c[0] + '              ').slice(0, 14) + c[1], 'dim'); });
     },
     about: function () {
-      print('Kareem Mustafa, Mobile Application Developer based in Riyadh, Saudi Arabia.');
-      print('Software Engineering graduate (Mansoura University, 2024). Building Android, Flutter and KMP apps since 2021.', 'dim');
+      print('Kareem Mustafa, Software Engineer based in Riyadh, Saudi Arabia.');
+      print('Software Engineering graduate (Mansoura University, 2024). Building Flutter and Kotlin apps since 2022,', 'dim');
+      print('plus Laravel systems, IT operations, and AI-assisted development.', 'dim');
     },
     whoami: function () { COMMANDS.about(); },
     skills: function () {
-      [['Android Development', 92], ['Flutter Development', 88], ['KMP Development', 85]].forEach(function (s) {
+      [['Android', 92], ['Flutter', 88]].forEach(function (s) {
         var bar = new Array(Math.round(s[1] / 5) + 1).join('█') + new Array(21 - Math.round(s[1] / 5)).join('░');
-        print((s[0] + '                    ').slice(0, 22) + bar + ' ' + s[1] + '%', 'ok');
+        print((s[0] + '                    ').slice(0, 12) + bar + ' ' + s[1] + '%', 'ok');
+      });
+      [['Mobile', 'Flutter, Dart, Kotlin, Android, iOS'], ['Backend', 'Laravel, REST APIs, JSON, Firebase'],
+       ['IT', 'Networks, TCP/IP, DNS, DHCP, System Administration'], ['Architecture', 'Clean Architecture, MVVM, SOLID'],
+       ['Data', 'SQL, SQLite, Local Storage'], ['Practices', 'Git, GitHub, Debugging, Performance']].forEach(function (s) {
+        print((s[0] + '              ').slice(0, 12) + s[1], 'dim');
       });
     },
     projects: function () {
@@ -600,6 +617,13 @@
       print('Type open <number> to read about one.', 'info');
     },
     ls: function () { COMMANDS.projects(); },
+    ai: function () {
+      print('AI tools I build with:', 'info');
+      [['Claude', 'by Anthropic'], ['Cursor', 'AI code editor'], ['Codex', 'coding agent by OpenAI'], ['ChatGPT', 'by OpenAI'], ['GitHub Copilot', 'by GitHub'], ['Gemini', 'by Google']].forEach(function (t) {
+        print('  ' + (t[0] + '                ').slice(0, 16) + t[1], 'ok');
+      });
+      print('Practices: AI-Assisted Development, AI API Integration, AI Tools for Software Development', 'dim');
+    },
     open: function (arg) {
       var n = parseInt(arg, 10);
       var idx = -1;
@@ -618,7 +642,7 @@
     hire: function () { print('Great choice. Here is how to reach me:', 'ok'); COMMANDS.contact(); },
     cv: function () { downloadCV(); print('Downloading cv.pdf', 'ok'); },
     goto: function (arg) {
-      var map = { main: 'main', 'main.kt': 'main', home: 'main', skills: 'skills', 'skills.json': 'skills', projects: 'portfolio', portfolio: 'portfolio', about: 'about', 'about.log': 'about', cv: 'cv', resume: 'cv', 'resume.yaml': 'cv' };
+      var map = { main: 'main', 'main.kt': 'main', home: 'main', skills: 'skills', 'skills.json': 'skills', ai: 'ai', 'ai.config.ts': 'ai', projects: 'portfolio', portfolio: 'portfolio', about: 'about', 'about.log': 'about', cv: 'cv', resume: 'cv', 'resume.yaml': 'cv' };
       var id = map[(arg || '').toLowerCase()];
       if (!id) { print('goto: unknown file "' + (arg || '') + '". Try main, skills, projects, about or cv.', 'warn'); return; }
       goto(id);
