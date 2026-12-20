@@ -1046,6 +1046,17 @@ body.is-ready .ide { opacity: 1; transform: none; }
   transition: transform 0.25s var(--ease), background 0.25s;
 }
 .arr li::before, .arr li::after { content: '"'; opacity: 0.6; }
+.arr li.has-ic::before, .arr li.has-ic::after { content: none; }
+
+/* skill chip icons */
+.has-ic { display: inline-flex; align-items: center; gap: 7px; }
+.chip-ic { flex: 0 0 auto; transition: transform 0.4s var(--ease); }
+i.chip-ic { font-size: 0.95em; color: var(--f); width: 1.1em; text-align: center; }
+.brand-ic.chip-ic { width: 14px; height: 14px; }
+.has-ic:hover .chip-ic { transform: rotate(-10deg) scale(1.2); }
+.arr li.has-ic { color: var(--fg); padding: 3px 10px 3px 8px; }
+.y-tags-alt i.chip-ic { color: var(--k); }
+.commit-tags i.chip-ic { color: var(--accent); }
 .arr li:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--s) 16%, transparent); }
 
 /* ---------- skills.json additions ---------- */
@@ -1204,7 +1215,16 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .commit-visual > * { animation: float 3.2s ease-in-out infinite; }
 .commit-visual > *:nth-child(2) { animation-delay: 0.4s; }
 .commit-visual > *:nth-child(3) { animation-delay: 0.8s; }
-.commit-visual-ai .brand-ic { width: 32px; height: 32px; }
+.commit-visual .brand-ic { width: 28px; height: 28px; }
+.commit-visual > * {
+  width: 58px; height: 58px;
+  display: grid; place-items: center;
+  border-radius: 16px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+}
+.commit:hover .commit-visual > * { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 @keyframes float { 50% { transform: translateY(-7px); } }
 
 /* ---------- resume.yaml additions ---------- */

@@ -353,6 +353,54 @@
     if (e.key === 'ArrowLeft') openPeek(peekIndex - 1);
   });
 
+  /* ---------------- An icon for every skill chip ---------------- */
+  var SI = 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/';
+  var ICONS = {
+    // brands: [simple-icons slug, color] (null color = follow the text color)
+    'flutter': ['flutter', '#54c5f8'], 'dart': ['dart', '#40c4ff'], 'kotlin': ['kotlin', '#a77bff'],
+    'android': ['android', '#3ddc84'], 'ios': ['apple', null], 'laravel': ['laravel', '#ff2d20'],
+    'firebase': ['firebase', '#ffca28'], 'json': ['json', null], 'sqlite': ['sqlite', '#4aa8e0'],
+    'git': ['git', '#f05032'], 'github': ['github', null], 'ccna training': ['cisco', '#1ba0d7'],
+    'git & github': ['git', '#f05032'], 'iti android': ['android', '#3ddc84'],
+    // concepts: Font Awesome
+    'cross-platform development': 'fa-solid fa-layer-group', 'responsive ui': 'fa-solid fa-mobile-screen-button',
+    'restful apis': 'fa-solid fa-arrows-left-right', 'api integration': 'fa-solid fa-plug', 'authentication': 'fa-solid fa-lock',
+    'computer networks': 'fa-solid fa-network-wired', 'tcp/ip': 'fa-solid fa-ethernet', 'routing & switching': 'fa-solid fa-route',
+    'dns': 'fa-solid fa-globe', 'dhcp': 'fa-solid fa-tower-broadcast', 'lan/wan': 'fa-solid fa-sitemap',
+    'it support': 'fa-solid fa-headset', 'system administration': 'fa-solid fa-server', 'network troubleshooting': 'fa-solid fa-screwdriver-wrench',
+    'clean architecture': 'fa-solid fa-layer-group', 'mvvm': 'fa-solid fa-diagram-project', 'solid principles': 'fa-solid fa-cubes',
+    'design patterns': 'fa-solid fa-puzzle-piece', 'reusable components': 'fa-solid fa-recycle',
+    'object-oriented programming': 'fa-solid fa-cube', 'data structures': 'fa-solid fa-table-cells', 'algorithms': 'fa-solid fa-infinity',
+    'software development life cycle': 'fa-solid fa-arrows-spin', 'problem solving': 'fa-solid fa-lightbulb', 'debugging': 'fa-solid fa-bug',
+    'sql': 'fa-solid fa-database', 'sql / sqlite': 'fa-solid fa-database', 'local storage': 'fa-solid fa-hard-drive',
+    'error handling': 'fa-solid fa-triangle-exclamation', 'performance optimization': 'fa-solid fa-gauge-high', 'version control': 'fa-solid fa-code-branch',
+    'ai-assisted development': 'fa-solid fa-wand-magic-sparkles', 'ai api integration': 'fa-solid fa-robot', 'ai tools for software development': 'fa-solid fa-toolbox',
+    'it & networking': 'fa-solid fa-network-wired',
+    'mobile app development': 'fa-solid fa-mobile-screen', 'exploring artificial intelligence': 'fa-solid fa-brain',
+    'learning new programming technologies': 'fa-solid fa-graduation-cap', 'data analysis': 'fa-solid fa-chart-line',
+    'software engineering': 'fa-solid fa-laptop-code', 'mansoura university': 'fa-solid fa-building-columns',
+    'gate technology': 'fa-solid fa-building', 'code icons': 'fa-solid fa-code', 'freelance': 'fa-solid fa-briefcase',
+    'client work': 'fa-solid fa-handshake', 'nabd it': 'fa-solid fa-heart-pulse', 'al shroq limited': 'fa-solid fa-building',
+    'it operations': 'fa-solid fa-server'
+  };
+  $$('.arr li, .y-tags li, .commit-tags li').forEach(function (li) {
+    var spec = ICONS[li.textContent.trim().toLowerCase()];
+    if (!spec) return;
+    var ic;
+    if (typeof spec === 'string') {
+      ic = document.createElement('i');
+      ic.className = spec + ' chip-ic';
+    } else {
+      ic = document.createElement('span');
+      ic.className = 'brand-ic chip-ic' + (spec[1] ? '' : ' brand-fg');
+      ic.style.setProperty('--icon', "url('" + SI + spec[0] + ".svg')");
+      if (spec[1]) ic.style.setProperty('--brand', spec[1]);
+    }
+    ic.setAttribute('aria-hidden', 'true');
+    li.insertBefore(ic, li.firstChild);
+    li.classList.add('has-ic');
+  });
+
   /* ---------------- AI tool cards: glow follows the pointer ---------------- */
   $$('.tool').forEach(function (t) {
     t.addEventListener('mousemove', function (e) {
