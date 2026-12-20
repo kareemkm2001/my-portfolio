@@ -1,301 +1,691 @@
 /**
- * Portfolio - Interactive effects, cursor, scroll reveal, animations
- * Production-ready with error isolation and performance in mind.
+ * Kareem Mustafa: portfolio as a code editor.
+ * Splash, typed hero, fake Gradle build + emulator boot, scroll spy,
+ * gutter/minimap, command palette, project peek and a small terminal.
  */
-
 (function () {
   'use strict';
 
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(pointer: fine)').matches;
+  var isMobile = function () { return window.matchMedia('(max-width: 860px)').matches; };
+  var LH = 24;
+
+  var editor = $('#editor');
+  var code = $('#code');
+  var sections = $$('.file');
   var STORAGE_THEME = 'portfolio-theme';
-  var CURSOR_LERP = 0.15;
-  var TILT_MAX = 10;
-  var HOVER_SELECTORS = 'a, button, .theme-toggle, .project-card, .btn-cta, .skill-card, .nav-link, .navbar-brand, .social-icons a, .timeline-dot, .hire-badge, .card-profile img';
 
-  // ----- Theme -----
-  function getPreferredTheme() {
-    try {
-      var stored = localStorage.getItem(STORAGE_THEME);
-      if (stored === 'dark' || stored === 'light') return stored;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
-    } catch (e) {}
-    return 'light';
+  /* ---------------- Theme ---------------- */
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {}
+    var meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0c1020' : '#e4e7f2');
+    sync();
+    setTimeout(buildMinimap, 50);
+  }
+  function toggleTheme() {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  $('#theme-toggle').addEventListener('click', toggleTheme);
+
+  function sync() {
+    var s = $('#sb-sync');
+    s.classList.add('is-syncing');
+    clearTimeout(sync.t);
+    sync.t = setTimeout(function () { s.classList.remove('is-syncing'); }, 900);
   }
 
-  function setTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem(STORAGE_THEME, theme);
-    } catch (e) {}
-    updateThemeToggleIcon(theme);
+  /* ---------------- Toast ---------------- */
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('is-shown');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { t.classList.remove('is-shown'); }, 3200);
   }
 
-  function updateThemeToggleIcon(theme) {
-    var btn = document.getElementById('theme-toggle');
-    if (!btn) return;
-    var sun = btn.querySelector('.icon-sun');
-    var moon = btn.querySelector('.icon-moon');
-    if (sun) sun.style.display = theme === 'dark' ? 'block' : 'none';
-    if (moon) moon.style.display = theme === 'light' ? 'block' : 'none';
+  /* ---------------- Splash ---------------- */
+  function splash(done) {
+    var el = $('#splash');
+    var status = $('#splash-status');
+    var fill = $('#splash-fill');
+    var steps = ['Opening my-portfolio…', 'Indexing 8 projects…', 'Syncing Gradle…', 'Ready'];
+    var dt = reduceMotion ? 60 : 380;
+    steps.forEach(function (s, i) {
+      setTimeout(function () {
+        status.textContent = s;
+        fill.style.width = ((i + 1) / steps.length * 100) + '%';
+      }, i * dt);
+    });
+    setTimeout(function () {
+      el.classList.add('is-done');
+      document.body.classList.add('is-ready');
+      setTimeout(function () { el.remove(); }, 700);
+      done();
+    }, steps.length * dt + 120);
   }
 
-  function initTheme() {
-    var current = document.documentElement.getAttribute('data-theme');
-    if (!current) setTheme(getPreferredTheme());
-    else updateThemeToggleIcon(current);
-    var themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        setTheme(cur === 'dark' ? 'light' : 'dark');
+  /* ---------------- Typed hero ---------------- */
+  var CODE = [
+    ['c', "// Hi, I'm Kareem. I build Android & Flutter apps.\n"],
+    ['k', 'package '], ['p', 'dev.kareem.portfolio\n\n'],
+    ['a', '@Developer\n'],
+    ['k', 'class\n'],
+    ['big', 'KareemMustafa'],
+    ['p', '\n    : '], ['t', 'MobileDeveloper'], ['p', '() {\n'],
+    ['k', '    override val '], ['p', 'role = '], ['s', '"Mobile Application Developer"'], ['p', '\n'],
+    ['k', '    override val '], ['p', 'location = '], ['s', '"Riyadh, Saudi Arabia"'], ['p', '\n'],
+    ['k', '    val '], ['p', 'since = '], ['n', '2021'], ['p', '\n'],
+    ['k', '    val '], ['p', 'stack = '], ['f', 'listOf'], ['p', '('], ['s', '"Kotlin"'], ['p', ', '], ['s', '"Flutter"'], ['p', ', '], ['s', '"Compose"'], ['p', ', '], ['s', '"KMP"'], ['p', ')\n\n'],
+    ['k', '    fun '], ['f', 'hire'], ['p', '() = '], ['f', 'contact'], ['p', '('], ['s', '"kareemabunaga@gmail.com"'], ['p', ')\n'],
+    ['p', '}']
+  ];
+
+  var typing = { done: false, skip: false };
+
+  function typeHero(onDone) {
+    var pre = $('#typed');
+    var out = $('#typed-code');
+    out.textContent = '';
+    pre.classList.add('is-typing');
+    var ti = 0, ci = 0, span = null;
+
+    function finish() {
+      if (typing.done) return;
+      typing.done = true;
+      out.innerHTML = '';
+      CODE.forEach(function (tok) {
+        var s = document.createElement('span');
+        s.className = tok[0];
+        s.textContent = tok[1];
+        out.appendChild(s);
       });
+      pre.classList.remove('is-typing');
+      onDone();
     }
-  }
 
-  // ----- Loader: always hide smoothly, mark body as loaded -----
-  function hideLoader() {
-    try {
-      var loader = document.getElementById('loader');
-      if (loader) {
-        loader.classList.add('hidden');
-        setTimeout(function () {
-          try {
-            loader.remove();
-            document.body.classList.add('loaded');
-          } catch (e) {}
-        }, 500);
-      } else {
-        document.body.classList.add('loaded');
+    if (reduceMotion) { finish(); return; }
+    pre.addEventListener('click', function () { typing.skip = true; }, { once: true });
+
+    function step() {
+      if (typing.skip) { finish(); return; }
+      if (ti >= CODE.length) { finish(); return; }
+      var tok = CODE[ti];
+      if (!span) {
+        span = document.createElement('span');
+        span.className = tok[0];
+        out.appendChild(span);
       }
-    } catch (e) {
-      document.body.classList.add('loaded');
+      var big = tok[0] === 'big';
+      var n = big ? 1 : 3;
+      span.textContent += tok[1].substr(ci, n);
+      ci += n;
+      if (ci >= tok[1].length) { ti++; ci = 0; span = null; }
+      setTimeout(step, big ? 70 : 16);
     }
+    step();
   }
 
-  // ----- Scroll reveal: sections and generic reveal elements -----
-  function initReveal() {
-    var revealSelector = '.reveal, .reveal-stagger, .section-header';
-    var elements = document.querySelectorAll(revealSelector);
-    var sectionSelector = 'section[id]';
-    var sections = document.querySelectorAll(sectionSelector);
-    var opts = { rootMargin: '0px 0px -80px 0px', threshold: 0.08 };
+  /* ---------------- Terminal ---------------- */
+  var termOut = $('#term-out');
+  var term = $('#term');
+  var panel = $('#panel');
 
-    function onReveal(entries, observer) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('revealed');
-        observer.unobserve(entry.target);
-      });
-    }
+  function print(text, cls, html) {
+    var p = document.createElement('p');
+    if (cls) p.className = cls;
+    if (html) p.innerHTML = text; else p.textContent = text;
+    termOut.appendChild(p);
+    term.scrollTop = term.scrollHeight;
+    return p;
+  }
 
-    function onSection(entries, observer) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-        } else {
-          entry.target.classList.remove('in-view');
+  function setPanel(open) {
+    panel.classList.toggle('is-closed', !open);
+    $('#act-terminal').classList.toggle('is-active', open);
+    if (open && !isMobile()) setTimeout(function () { $('#term-input').focus({ preventScroll: true }); }, 300);
+  }
+  function togglePanel() { setPanel(panel.classList.contains('is-closed')); }
+  $('#panel-close').addEventListener('click', function () { setPanel(false); });
+  $('#sb-terminal').addEventListener('click', togglePanel);
+  $('#act-terminal').addEventListener('click', togglePanel);
+  term.addEventListener('click', function (e) { if (e.target.tagName !== 'A') $('#term-input').focus(); });
+
+  /* ---------------- Build + emulator ---------------- */
+  var building = false;
+  function runBuild() {
+    if (building) return;
+    building = true;
+    var btn = $('#run-btn');
+    var wrap = $('.device-wrap');
+    var screen = $('#screen');
+    btn.classList.add('is-running');
+    screen.classList.remove('is-booting', 'is-booted');
+    wrap.classList.add('is-on');
+    sync();
+
+    var lines = [
+      ['❯ ./gradlew installDebug', 'cmd'],
+      ['> Task :app:preBuild UP-TO-DATE', 'dim'],
+      ['> Task :app:compileDebugKotlin', 'dim'],
+      ['> Task :app:mergeDebugResources', 'dim'],
+      ['> Task :app:packageDebug', 'dim'],
+      ['BUILD SUCCESSFUL in 1s', 'ok'],
+      ['Installing KareemMustafa.apk on Pixel emulator…', 'info'],
+      ['App launched. Type help to explore this portfolio from here.', 'warn']
+    ];
+    var dt = reduceMotion ? 0 : 260;
+    lines.forEach(function (l, i) {
+      setTimeout(function () {
+        print(l[0], l[1]);
+        if (i === 6) {
+          screen.classList.add('is-booting');
+          setTimeout(function () { screen.classList.add('is-booted'); }, reduceMotion ? 0 : 1400);
         }
-      });
-    }
-
-    var revealObserver = new IntersectionObserver(onReveal, opts);
-    elements.forEach(function (el) { revealObserver.observe(el); });
-
-    var sectionObserver = new IntersectionObserver(onSection, { rootMargin: '-10% 0px -10% 0px', threshold: 0 });
-    sections.forEach(function (s) { sectionObserver.observe(s); });
-  }
-
-  // ----- Skill progress bars (animate when visible) -----
-  function initSkillBars() {
-    var cards = document.querySelectorAll('.skill-card');
-    if (!cards.length) return;
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -50px 0px', threshold: 0.2 }
-    );
-    cards.forEach(function (card) { observer.observe(card); });
-  }
-
-  // ----- Project card 3D tilt (desktop only, smooth) -----
-  function initCardTilt() {
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    var cards = document.querySelectorAll('.project-card');
-    cards.forEach(function (card) {
-      card.addEventListener('mousemove', onTiltMove);
-      card.addEventListener('mouseleave', onTiltLeave);
-    });
-
-    function onTiltMove(e) {
-      var card = e.currentTarget;
-      var rect = card.getBoundingClientRect();
-      var x = (e.clientX - rect.left) / rect.width;
-      var y = (e.clientY - rect.top) / rect.height;
-      var tiltX = (y - 0.5) * -TILT_MAX;
-      var tiltY = (x - 0.5) * TILT_MAX;
-      card.style.transform = 'perspective(1000px) rotateX(' + tiltX + 'deg) rotateY(' + tiltY + 'deg) scale3d(1.02, 1.02, 1.02)';
-    }
-
-    function onTiltLeave(e) {
-      e.currentTarget.style.transform = '';
-    }
-  }
-
-  // ----- Project card touch: toggle overlay on mobile -----
-  function initProjectTouch() {
-    document.querySelectorAll('.project-card-wrap').forEach(function (wrap) {
-      wrap.addEventListener('click', function (e) {
-        if (window.matchMedia('(hover: none)').matches) {
-          wrap.classList.toggle('touch-active');
+        if (i === lines.length - 1) {
+          btn.classList.remove('is-running');
+          building = false;
+          if (panel.classList.contains('is-closed')) toast('BUILD SUCCESSFUL: app launched on the emulator');
         }
+      }, i * dt);
+    });
+  }
+  $('#run-btn').addEventListener('click', function () {
+    termOut.innerHTML = '';
+    if (!isMobile()) setPanel(true);
+    goto('main');
+    runBuild();
+  });
+
+  /* ---------------- Navigation + scroll spy ---------------- */
+  var current = null;
+
+  function goto(id, smooth) {
+    var sec = document.getElementById(id);
+    if (!sec) return;
+    editor.scrollTo({ top: sec.offsetTop - (id === 'main' ? 0 : 8), behavior: smooth === false || reduceMotion ? 'auto' : 'smooth' });
+    closeDrawer();
+  }
+
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-goto]');
+    if (!g) return;
+    if (g.hasAttribute('data-folder') && e.target.closest('.chev')) return;
+    e.preventDefault();
+    goto(g.getAttribute('data-goto'));
+  });
+
+  function setActive(sec) {
+    if (current === sec) return;
+    current = sec;
+    var id = sec.id;
+    $$('.tab').forEach(function (t) {
+      var on = t.getAttribute('data-goto') === id;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    $$('.tree-file[data-goto]').forEach(function (t) { t.classList.toggle('is-active', t.getAttribute('data-goto') === id); });
+    var path = sec.getAttribute('data-path');
+    var crumbs = 'my-portfolio <i class="fa-solid fa-chevron-right"></i> ' +
+      (path ? path + ' <i class="fa-solid fa-chevron-right"></i> ' : '') + '<b>' + sec.getAttribute('data-file') + '</b>';
+    $('#breadcrumbs').innerHTML = crumbs;
+    $('#sb-lang').textContent = sec.getAttribute('data-lang');
+    buildOutline(sec);
+  }
+
+  function buildOutline(sec) {
+    var ol = $('#outline');
+    ol.innerHTML = '';
+    var heads = $$('h3', sec).slice(0, 9);
+    if (sec.id === 'main') heads = [];
+    heads.forEach(function (h) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.textContent = h.textContent.replace(/[":{]/g, '').trim();
+      b.addEventListener('click', function () {
+        var top = h.getBoundingClientRect().top - code.getBoundingClientRect().top - 40;
+        editor.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+        closeDrawer();
       });
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+    if (!heads.length) {
+      var li = document.createElement('li');
+      li.innerHTML = '<button disabled>class KareemMustafa</button>';
+      ol.appendChild(li);
+    }
+  }
+
+  var ticking = false;
+  editor.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = editor.scrollTop + editor.clientHeight * 0.35;
+      var active = sections[0];
+      sections.forEach(function (s) { if (s.offsetTop <= y) active = s; });
+      if (editor.scrollTop + editor.clientHeight >= editor.scrollHeight - 4) active = sections[sections.length - 1];
+      setActive(active);
+      updateMinimapView();
+      checkReveal();
+    });
+  }, { passive: true });
+
+  /* ---------------- Explorer ---------------- */
+  $$('[data-folder]').forEach(function (f) {
+    f.addEventListener('click', function (e) {
+      if (f.hasAttribute('data-goto') && !e.target.closest('.chev')) return; // projects folder navigates
+      e.preventDefault();
+      e.stopPropagation();
+      var open = !f.classList.contains('is-open');
+      f.classList.toggle('is-open', open);
+      f.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  $('#act-explorer').addEventListener('click', function () {
+    var wb = $('.workbench');
+    wb.classList.toggle('no-explorer');
+    this.classList.toggle('is-active', !wb.classList.contains('no-explorer'));
+  });
+
+  function openDrawer() { $('#explorer').classList.add('is-open'); $('#scrim').classList.add('is-on'); }
+  function closeDrawer() { $('#explorer').classList.remove('is-open'); $('#scrim').classList.remove('is-on'); }
+  $('#explorer-open').addEventListener('click', openDrawer);
+  $('#explorer-close').addEventListener('click', closeDrawer);
+  $('#scrim').addEventListener('click', closeDrawer);
+
+  /* ---------------- Projects: tree, tilt, peek ---------------- */
+  var projects = $$('.project');
+  var treeProjects = $('#tree-projects');
+  projects.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.className = 'tree-file';
+    b.innerHTML = p.querySelector('.project-bar .fi').outerHTML + p.getAttribute('data-file');
+    b.addEventListener('click', function () { closeDrawer(); openPeek(i); });
+    treeProjects.appendChild(b);
+
+    p.addEventListener('click', function () { openPeek(i); });
+
+    if (finePointer && !reduceMotion) {
+      p.addEventListener('mousemove', function (e) {
+        var r = p.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        p.style.transform = 'perspective(900px) rotateX(' + (-y * 7) + 'deg) rotateY(' + (x * 9) + 'deg) translateY(-4px)';
+      });
+      p.addEventListener('mouseleave', function () { p.style.transform = ''; });
+    }
+  });
+
+  var peek = $('#peek');
+  var peekIndex = 0;
+  function openPeek(i) {
+    peekIndex = (i + projects.length) % projects.length;
+    var p = projects[peekIndex];
+    $('#peek-img').src = p.querySelector('img').getAttribute('src');
+    $('#peek-img').alt = p.querySelector('.project-title').textContent + ' screenshot';
+    $('#peek-file').innerHTML = p.querySelector('.project-bar .fi').outerHTML + 'projects/' + p.getAttribute('data-file');
+    $('#peek-title').textContent = p.querySelector('.project-title').textContent;
+    $('#peek-stack').textContent = p.querySelector('.project-stack').textContent;
+    $('#peek-desc').textContent = p.querySelector('.project-desc').textContent;
+    if (!peek.open) {
+      if (peek.showModal) peek.showModal(); else peek.setAttribute('open', '');
+    } else {
+      peek.animate && peek.querySelector('.peek-body').animate([{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    }
+  }
+  function closePeek() { if (peek.close) peek.close(); else peek.removeAttribute('open'); }
+  $('#peek-close').addEventListener('click', closePeek);
+  $('#peek-prev').addEventListener('click', function () { openPeek(peekIndex - 1); });
+  $('#peek-next').addEventListener('click', function () { openPeek(peekIndex + 1); });
+  peek.addEventListener('click', function (e) { if (e.target === peek) closePeek(); });
+  peek.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') openPeek(peekIndex + 1);
+    if (e.key === 'ArrowLeft') openPeek(peekIndex - 1);
+  });
+
+  /* ---------------- Reveal ---------------- */
+  function countUp(el) {
+    var to = +el.getAttribute('data-to');
+    if (reduceMotion) { el.textContent = to; return; }
+    var t0 = null;
+    function f(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / 1400);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  }
+
+  // clip-path hides the element from IntersectionObserver, so check rects on scroll instead
+  var pending = [];
+  function reveal(el, i) {
+    el.style.setProperty('--d', (i * 0.09) + 's');
+    el.classList.add('is-in');
+    setTimeout(function () { el.style.removeProperty('--d'); }, 1400 + i * 90);
+    $$('.counter', el).forEach(countUp);
+    if (el.closest('#gitlog')) $('#gitlog').classList.add('is-drawn');
+  }
+  function checkReveal() {
+    if (!pending.length) return;
+    var r = editor.getBoundingClientRect();
+    var limit = r.bottom - Math.min(80, r.height * 0.1);
+    var n = 0;
+    pending = pending.filter(function (el) {
+      var b = el.getBoundingClientRect();
+      if (b.top < limit && b.bottom > r.top) { reveal(el, n++); return false; }
+      return true;
     });
   }
 
-  // ----- Custom cursor: smooth ring + dot, optional on mobile -----
-  function initCursor() {
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    var dot = document.getElementById('cursor-dot');
-    var ring = document.getElementById('cursor-ring');
-    if (!dot || !ring) return;
-
-    var mouseX = 0, mouseY = 0;
-    var dotX = 0, dotY = 0;
-    var ringX = 0, ringY = 0;
-    var ringSize = 40;
-    var ticking = false;
-
-    function updateMouse(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    }
-
-    function tick() {
-      dotX += (mouseX - dotX) * 0.35;
-      dotY += (mouseY - dotY) * 0.35;
-      ringX += (mouseX - ringX) * CURSOR_LERP;
-      ringY += (mouseY - ringY) * CURSOR_LERP;
-
-      dot.style.left = dotX + 'px';
-      dot.style.top = dotY + 'px';
-      ring.style.left = ringX + 'px';
-      ring.style.top = ringY + 'px';
-
-      ticking = false;
-    }
-
-    function requestTick() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(tick);
-    }
-
-    document.addEventListener('mousemove', function (e) {
-      updateMouse(e);
-      requestTick();
-    }, { passive: true });
-
-    function setHover(hover) {
-      dot.classList.toggle('hover', hover);
-      ring.classList.toggle('hover', hover);
-    }
-
-    var hoverTargets = document.querySelectorAll(HOVER_SELECTORS);
-    hoverTargets.forEach(function (el) {
-      el.addEventListener('mouseenter', function () { setHover(true); });
-      el.addEventListener('mouseleave', function () { setHover(false); });
-    });
-
-    dot.classList.remove('hidden');
-    ring.classList.remove('hidden');
-    document.body.classList.add('has-cursor');
+  /* ---------------- Gutter + current line ---------------- */
+  var gutter = $('#gutter');
+  var lineCount = 0;
+  function buildGutter() {
+    var n = Math.ceil(code.scrollHeight / LH);
+    if (n === lineCount) return;
+    lineCount = n;
+    var html = '';
+    for (var i = 1; i <= n; i++) html += '<span>' + i + '</span>';
+    gutter.innerHTML = html;
+    gutter.style.height = (n * LH) + 'px';
   }
 
-  // ----- Header scroll state -----
-  function initHeaderScroll() {
-    var header = document.getElementById('header');
-    if (!header) return;
-    var ticking = false;
-    function update() {
-      header.classList.toggle('scrolled', window.scrollY > 20);
-      ticking = false;
-    }
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    }, { passive: true });
-    update();
-  }
+  var curLine = $('#current-line');
+  var lastLine = null;
+  editor.addEventListener('mousemove', function (e) {
+    var r = editor.getBoundingClientRect();
+    var y = e.clientY - r.top + editor.scrollTop;
+    var line = Math.floor(y / LH);
+    var col = Math.max(1, Math.floor((e.clientX - code.getBoundingClientRect().left) / 8.4) + 1);
+    curLine.style.top = (line * LH) + 'px';
+    if (lastLine) lastLine.classList.remove('is-current');
+    lastLine = gutter.children[line] || null;
+    if (lastLine) lastLine.classList.add('is-current');
+    $('#sb-pos').textContent = 'Ln ' + (line + 1) + ', Col ' + col;
+  });
 
-  // ----- Smooth scroll for in-page links -----
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-      var id = anchor.getAttribute('href');
-      if (id === '#') return;
-      var target = document.querySelector(id);
-      if (target) {
-        anchor.addEventListener('click', function (e) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+  /* ---------------- Minimap ---------------- */
+  var mm = $('#minimap');
+  var mmTrack = $('#minimap-track');
+  var mmView = $('#minimap-view');
+  var scale = 1;
+  function buildMinimap() {
+    if (!mm.offsetParent) return;
+    var total = code.scrollHeight;
+    var h = mmTrack.clientHeight;
+    scale = h / Math.max(total, 1);
+    var cRect = code.getBoundingClientRect();
+    var cs = getComputedStyle(document.documentElement);
+    var colors = {
+      H2: cs.getPropertyValue('--fg'), H3: cs.getPropertyValue('--k'), IMG: cs.getPropertyValue('--f'),
+      PRE: cs.getPropertyValue('--t'), LI: cs.getPropertyValue('--s'), DD: cs.getPropertyValue('--fg-dim')
+    };
+    var frag = document.createDocumentFragment();
+    $$('h2, h3, p, li, dd, dt, pre, .project', code).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.height) return;
+      var rows = el.tagName === 'PRE' ? 14 : Math.max(1, Math.min(6, Math.round(r.height / 26)));
+      var w = Math.min(100, Math.max(18, (el.textContent || '').length / 3));
+      for (var j = 0; j < rows; j++) {
+        var top = (r.top - cRect.top + j * (r.height / rows)) * scale;
+        var i = document.createElement('i');
+        i.style.top = top + 'px';
+        i.style.width = (el.classList.contains('project') ? 70 : (j === rows - 1 ? w * 0.6 : w)) + '%';
+        i.style.background = colors[el.tagName] || cs.getPropertyValue('--fg-faint');
+        if (el.tagName === 'H2') { i.style.height = '4px'; }
+        frag.appendChild(i);
       }
     });
+    mmTrack.innerHTML = '';
+    mmTrack.appendChild(frag);
+    updateMinimapView();
   }
-
-  // ----- Hero: subtle parallax on scroll (optional, light) -----
-  function initHeroParallax() {
-    var hero = document.getElementById('hero');
-    var content = hero && hero.querySelector('.hero-content');
-    if (!content) return;
-
-    var ticking = false;
-    function update() {
-      var y = window.scrollY;
-      var rate = Math.min(y * 0.15, 80);
-      content.style.transform = 'translate3d(0, ' + rate * 0.3 + 'px, 0)';
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    }, { passive: true });
+  function updateMinimapView() {
+    mmView.style.top = (6 + editor.scrollTop * scale) + 'px';
+    mmView.style.height = Math.max(20, editor.clientHeight * scale) + 'px';
   }
-
-  // ----- Run inits with error isolation; always hide loader -----
-  function runSafe(fn) {
-    try {
-      fn();
-    } catch (err) {
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn('Portfolio init:', fn.name || 'unknown', err);
-      }
-    }
+  var dragging = false;
+  function mmScroll(e) {
+    var r = mmTrack.getBoundingClientRect();
+    var y = (e.clientY - r.top) / scale - editor.clientHeight / 2;
+    editor.scrollTo({ top: y, behavior: 'auto' });
   }
+  mm.addEventListener('mousedown', function (e) { dragging = true; editor.style.scrollBehavior = 'auto'; mmScroll(e); e.preventDefault(); });
+  window.addEventListener('mousemove', function (e) { if (dragging) mmScroll(e); });
+  window.addEventListener('mouseup', function () { if (dragging) { dragging = false; editor.style.scrollBehavior = ''; } });
 
-  function init() {
-    runSafe(initTheme);
-    runSafe(initReveal);
-    runSafe(initSkillBars);
-    runSafe(initCardTilt);
-    runSafe(initProjectTouch);
-    runSafe(initHeaderScroll);
-    runSafe(initSmoothScroll);
-    runSafe(initCursor);
-    runSafe(initHeroParallax);
-    setTimeout(hideLoader, 600);
+  /* ---------------- Layout observers ---------------- */
+  var relayoutT;
+  function relayout() {
+    clearTimeout(relayoutT);
+    relayoutT = setTimeout(function () { buildGutter(); buildMinimap(); checkReveal(); }, 120);
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(relayout);
+    ro.observe(code);
+    ro.observe(editor);
   } else {
-    init();
+    window.addEventListener('resize', relayout);
   }
+  window.addEventListener('load', relayout);
+
+  /* ---------------- Command palette ---------------- */
+  var palette = $('#palette');
+  var pInput = $('#palette-input');
+  var pList = $('#palette-list');
+  var pSel = 0;
+  var pItems = [];
+
+  function paletteSource() {
+    var items = sections.map(function (s) {
+      return { label: s.getAttribute('data-file'), hint: s.getAttribute('data-lang'), run: function () { goto(s.id); } };
+    });
+    projects.forEach(function (p, i) {
+      items.push({ label: 'projects/' + p.getAttribute('data-file'), hint: p.querySelector('.project-title').textContent, run: function () { openPeek(i); } });
+    });
+    items.push(
+      { label: '> Run app', hint: 'Gradle', run: function () { $('#run-btn').click(); } },
+      { label: '> Toggle theme', hint: 'light / dark', run: toggleTheme },
+      { label: '> Toggle terminal', hint: 'Ctrl `', run: togglePanel },
+      { label: '> Download CV', hint: 'cv.pdf', run: function () { downloadCV(); } },
+      { label: '> Email Kareem', hint: 'kareemabunaga@gmail.com', run: function () { window.location.href = 'mailto:kareemabunaga@gmail.com'; } }
+    );
+    return items;
+  }
+
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderPalette() {
+    var q = pInput.value.trim().toLowerCase();
+    pItems = paletteSource().filter(function (it) {
+      return !q || (it.label + ' ' + it.hint).toLowerCase().indexOf(q) !== -1;
+    });
+    pSel = Math.min(pSel, Math.max(0, pItems.length - 1));
+    if (!pItems.length) { pList.innerHTML = '<li class="palette-empty">No matching file. Try "kt", "dart" or "cv".</li>'; return; }
+    pList.innerHTML = pItems.map(function (it, i) {
+      var label = esc(it.label);
+      if (q) {
+        var at = it.label.toLowerCase().indexOf(q);
+        if (at !== -1) label = esc(it.label.slice(0, at)) + '<mark>' + esc(it.label.slice(at, at + q.length)) + '</mark>' + esc(it.label.slice(at + q.length));
+      }
+      return '<li role="option" data-i="' + i + '" class="' + (i === pSel ? 'is-sel' : '') + '">' + label + '<small>' + esc(it.hint) + '</small></li>';
+    }).join('');
+    var sel = pList.querySelector('.is-sel');
+    if (sel) sel.scrollIntoView({ block: 'nearest' });
+  }
+  function openPalette() {
+    palette.hidden = false;
+    pInput.value = '';
+    pSel = 0;
+    renderPalette();
+    setTimeout(function () { pInput.focus(); }, 10);
+  }
+  function closePalette() { palette.hidden = true; }
+  function runPalette(i) {
+    var it = pItems[i];
+    closePalette();
+    if (it) it.run();
+  }
+  pInput.addEventListener('input', function () { pSel = 0; renderPalette(); });
+  pInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { pSel = Math.min(pItems.length - 1, pSel + 1); renderPalette(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { pSel = Math.max(0, pSel - 1); renderPalette(); e.preventDefault(); }
+    else if (e.key === 'Enter') { runPalette(pSel); }
+    else if (e.key === 'Escape') { closePalette(); }
+  });
+  pList.addEventListener('click', function (e) {
+    var li = e.target.closest('li[data-i]');
+    if (li) runPalette(+li.getAttribute('data-i'));
+  });
+  palette.addEventListener('click', function (e) { if (e.target === palette) closePalette(); });
+  $('#palette-open').addEventListener('click', openPalette);
+  $('#act-search').addEventListener('click', openPalette);
+
+  document.addEventListener('keydown', function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && (e.key === 'k' || e.key === 'K' || e.key === 'p' || e.key === 'P')) { e.preventDefault(); palette.hidden ? openPalette() : closePalette(); }
+    else if (mod && e.key === '`') { e.preventDefault(); togglePanel(); }
+    else if (e.key === 'Escape' && !palette.hidden) { closePalette(); }
+  });
+
+  /* ---------------- CV download ---------------- */
+  function downloadCV() {
+    var a = document.createElement('a');
+    a.href = 'files/cv.pdf';
+    a.download = 'Kareem-Mustafa-CV.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('Downloading cv.pdf');
+  }
+
+  /* ---------------- Terminal commands ---------------- */
+  var history = [];
+  var hIndex = 0;
+  var COMMANDS = {
+    help: function () {
+      print('Available commands:', 'info');
+      [
+        ['about', 'who I am'], ['skills', 'what I work with'], ['projects', 'list my apps'],
+        ['open <n>', 'open project number n'], ['contact', 'how to reach me'], ['cv', 'download my CV'],
+        ['goto <file>', 'jump to main, skills, projects, about or cv'], ['theme', 'switch light or dark'],
+        ['run', 'build and launch the app again'], ['clear', 'clear the terminal']
+      ].forEach(function (c) { print('  ' + (c[0] + '              ').slice(0, 14) + c[1], 'dim'); });
+    },
+    about: function () {
+      print('Kareem Mustafa, Mobile Application Developer based in Riyadh, Saudi Arabia.');
+      print('Software Engineering graduate (Mansoura University, 2024). Building Android, Flutter and KMP apps since 2021.', 'dim');
+    },
+    whoami: function () { COMMANDS.about(); },
+    skills: function () {
+      [['Android Development', 92], ['Flutter Development', 88], ['KMP Development', 85]].forEach(function (s) {
+        var bar = new Array(Math.round(s[1] / 5) + 1).join('█') + new Array(21 - Math.round(s[1] / 5)).join('░');
+        print((s[0] + '                    ').slice(0, 22) + bar + ' ' + s[1] + '%', 'ok');
+      });
+    },
+    projects: function () {
+      projects.forEach(function (p, i) {
+        print('  ' + (i + 1) + '  ' + (p.getAttribute('data-file') + '                         ').slice(0, 24) + p.querySelector('.project-stack').textContent, i % 2 ? 'dim' : '');
+      });
+      print('Type open <number> to read about one.', 'info');
+    },
+    ls: function () { COMMANDS.projects(); },
+    open: function (arg) {
+      var n = parseInt(arg, 10);
+      var idx = -1;
+      if (!isNaN(n)) idx = n - 1;
+      else if (arg) projects.forEach(function (p, i) { if (p.getAttribute('data-file').toLowerCase().indexOf(arg.toLowerCase()) !== -1 && idx < 0) idx = i; });
+      if (idx < 0 || idx >= projects.length) { print('open: no project "' + (arg || '') + '". Run projects to see the list.', 'warn'); return; }
+      print('Opening ' + projects[idx].getAttribute('data-file') + '…', 'ok');
+      openPeek(idx);
+    },
+    contact: function () {
+      print('Email     <a href="mailto:kareemabunaga@gmail.com">kareemabunaga@gmail.com</a>', '', true);
+      print('Phone     <a href="tel:+966530572149">+966 530572149</a>', '', true);
+      print('WhatsApp  <a href="https://wa.me/201024115925" target="_blank" rel="noopener">+20 1024115925</a>', '', true);
+      print('LinkedIn  <a href="https://www.linkedin.com/in/karim-mustafa-451471216" target="_blank" rel="noopener">karim-mustafa</a>', '', true);
+    },
+    hire: function () { print('Great choice. Here is how to reach me:', 'ok'); COMMANDS.contact(); },
+    cv: function () { downloadCV(); print('Downloading cv.pdf', 'ok'); },
+    goto: function (arg) {
+      var map = { main: 'main', 'main.kt': 'main', home: 'main', skills: 'skills', 'skills.json': 'skills', projects: 'portfolio', portfolio: 'portfolio', about: 'about', 'about.log': 'about', cv: 'cv', resume: 'cv', 'resume.yaml': 'cv' };
+      var id = map[(arg || '').toLowerCase()];
+      if (!id) { print('goto: unknown file "' + (arg || '') + '". Try main, skills, projects, about or cv.', 'warn'); return; }
+      goto(id);
+    },
+    cd: function (arg) { COMMANDS.goto(arg); },
+    theme: function (arg) {
+      if (arg === 'dark' || arg === 'light') setTheme(arg); else toggleTheme();
+      print('Theme set to ' + document.documentElement.getAttribute('data-theme') + '.', 'ok');
+    },
+    run: function () { termOut.innerHTML = ''; runBuild(); },
+    clear: function () { termOut.innerHTML = ''; },
+    date: function () { print(new Date().toString()); },
+    echo: function (arg) { print(arg || ''); },
+    sudo: function (arg) {
+      if (/hire/.test(arg || '')) { COMMANDS.hire(); return; }
+      print('Nice try. Permission is only granted for: sudo hire-me', 'warn');
+    }
+  };
+
+  $('#term-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('#term-input');
+    var raw = input.value.trim();
+    input.value = '';
+    print('❯ ' + raw, 'cmd');
+    if (!raw) return;
+    history.push(raw);
+    hIndex = history.length;
+    var parts = raw.split(/\s+/);
+    var cmd = parts.shift().toLowerCase();
+    var fn = COMMANDS[cmd];
+    if (fn) fn(parts.join(' '));
+    else print('command not found: ' + cmd + '. Type help to see what works.', 'warn');
+  });
+  $('#term-input').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp' && history.length) { hIndex = Math.max(0, hIndex - 1); this.value = history[hIndex]; e.preventDefault(); }
+    if (e.key === 'ArrowDown' && history.length) { hIndex = Math.min(history.length, hIndex + 1); this.value = history[hIndex] || ''; e.preventDefault(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var v = this.value.toLowerCase();
+      var m = Object.keys(COMMANDS).filter(function (k) { return k.indexOf(v) === 0; });
+      if (m.length === 1) this.value = m[0] + ' ';
+      else if (m.length > 1) print(m.join('   '), 'dim');
+    }
+  });
+
+  /* ---------------- Clock in the emulator ---------------- */
+  function tick() {
+    var d = new Date();
+    $('#clock').textContent = d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  tick();
+  setInterval(tick, 20000);
+
+  /* ---------------- Boot ---------------- */
+  setActive(sections[0]);
+  buildGutter();
+  if (isMobile()) setPanel(false);
+
+  splash(function () {
+    pending = $$('[data-reveal]');
+    checkReveal();
+    typeHero(function () {
+      $('#hero-actions').classList.add('is-in');
+      setTimeout(runBuild, reduceMotion ? 0 : 300);
+      relayout();
+    });
+    relayout();
+  });
 })();

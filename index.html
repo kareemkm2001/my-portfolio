@@ -1,381 +1,480 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Portfolio | Kareem Mustafa</title>
+    <meta name="description" content="Kareem Mustafa, mobile application developer. Android, Kotlin, Jetpack Compose, Flutter and Kotlin Multiplatform." />
+    <meta name="theme-color" content="#0c1020" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
     <script>
-      (function() {
-        var t = localStorage.getItem('portfolio-theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
-        else document.documentElement.setAttribute('data-theme', 'light');
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('portfolio-theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
       })();
     </script>
   </head>
   <body>
-    <!-- Loading screen -->
-    <div id="loader" class="loader-wrap" aria-hidden="true">
-      <div class="loader" role="presentation"></div>
+    <!-- Splash: the IDE opening the project -->
+    <div class="splash" id="splash" aria-hidden="true">
+      <div class="splash-card">
+        <div class="splash-logo"><span>K</span></div>
+        <p class="splash-name">Kareem Studio</p>
+        <p class="splash-status" id="splash-status">Opening my-portfolio…</p>
+        <div class="splash-bar"><div class="splash-bar-fill" id="splash-fill"></div></div>
+      </div>
     </div>
 
-    <!-- Custom cursor (desktop) -->
-    <div id="cursor-dot" class="cursor-dot hidden" aria-hidden="true"></div>
-    <div id="cursor-ring" class="cursor-ring hidden" aria-hidden="true"></div>
-
-    <!-- Header & Nav -->
-    <header class="site-header" id="header">
-      <nav class="container-xxl navbar navbar-expand-lg py-3 navbar-dark">
-        <div class="container-fluid">
-          <a class="navbar-brand" href="#">Kareem Mustafa</a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+    <div class="ide" id="ide">
+      <!-- Title bar -->
+      <header class="titlebar">
+        <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="icon-btn only-mobile" id="explorer-open" aria-label="Open file explorer"><i class="fa-solid fa-bars"></i></button>
+        <button class="search-box" id="palette-open" aria-label="Go to file (Ctrl+K)">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="search-label">kareem-mustafa / my-portfolio</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="titlebar-actions">
+          <button class="run-btn" id="run-btn" aria-label="Run the app again">
+            <i class="fa-solid fa-play" aria-hidden="true"></i><span>Run</span>
           </button>
-          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
-              <li class="nav-item mx-2">
-                <a class="nav-link" href="#skills">Skills</a>
-              </li>
-              <li class="nav-item mx-2">
-                <a class="nav-link" href="#portfolio">Portfolio</a>
-              </li>
-              <li class="nav-item mx-2">
-                <a class="nav-link" href="#about">About</a>
-              </li>
-              <li class="nav-item mx-2">
-                <a class="nav-link" href="#cv">CV</a>
-              </li>
-              <li class="nav-item ms-2">
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
-                  <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                  <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                </button>
-              </li>
-            </ul>
+          <button class="icon-btn" id="theme-toggle" aria-label="Switch light or dark theme">
+            <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+            <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="workbench">
+        <!-- Activity bar -->
+        <nav class="activity" aria-label="Tools">
+          <button class="act-btn is-active" id="act-explorer" aria-label="Show or hide explorer" title="Explorer"><i class="fa-regular fa-copy"></i></button>
+          <button class="act-btn" id="act-search" aria-label="Go to file" title="Go to file (Ctrl K)"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button class="act-btn" data-goto="about" aria-label="Open history" title="Source control"><i class="fa-solid fa-code-branch"></i></button>
+          <button class="act-btn" id="act-terminal" aria-label="Show or hide terminal" title="Terminal"><i class="fa-solid fa-terminal"></i></button>
+          <span class="act-spacer"></span>
+          <a class="act-btn" href="https://www.linkedin.com/in/karim-mustafa-451471216" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a class="act-btn" href="mailto:kareemabunaga@gmail.com" aria-label="Email Kareem" title="Email"><i class="fa-regular fa-envelope"></i></a>
+        </nav>
+
+        <!-- Explorer -->
+        <aside class="explorer" id="explorer" aria-label="File explorer">
+          <div class="explorer-head">
+            <span>Explorer</span>
+            <button class="icon-btn only-mobile" id="explorer-close" aria-label="Close file explorer"><i class="fa-solid fa-xmark"></i></button>
           </div>
-        </div>
-      </nav>
-    </header>
-
-    <!-- Animated background layer -->
-    <div class="bg-mesh" aria-hidden="true"></div>
-
-    <!-- Hero -->
-    <section class="hero" id="hero">
-      <div class="hero-content text-center">
-        <h1 class="h1 text-white fst-italic">Kareem Mustafa</h1>
-        <h2 class="hero-title">Mobile Application Developer</h2>
-        <div class="hero-actions mt-4">
-          <a href="#skills" class="btn-cta">Tell me more</a>
-          <a href="files/cv.pdf" class="btn-cta btn-cta-outline" download>
-            <i class="fas fa-download" aria-hidden="true"></i> Download CV
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <section class="container-custom container py-5" id="skills">
-      <div class="section-header reveal">
-        <h2>Skills</h2>
-        <p class="section-subtitle">Continuously improving my skills and knowledge in the field.</p>
-      </div>
-      <div class="reveal-stagger skills-grid">
-        <div class="skill-card" style="--skill-width: 92%;">
-          <img src="images/android.svg" alt="Android" class="card-icon" />
-          <h3>Android Development</h3>
-          <p>Proficient in Android development using Kotlin. Experienced in building responsive, user-friendly mobile applications and implementing modern development practices.</p>
-          <div class="skill-progress"><div class="skill-progress-fill"></div></div>
-        </div>
-        <div class="skill-card" style="--skill-width: 88%;">
-          <img src="images/flutter.svg" alt="Flutter" class="card-icon" />
-          <h3>Flutter Development</h3>
-          <p>Skilled in Flutter framework for cross-platform apps. Experienced in creating interactive, efficient, and visually appealing mobile applications.</p>
-          <div class="skill-progress"><div class="skill-progress-fill"></div></div>
-        </div>
-        <div class="skill-card" style="--skill-width: 85%;">
-          <img src="images/kotlin.svg" alt="KMP" class="card-icon" />
-          <h3>KMP Development</h3>
-          <p>Experienced in Kotlin multi-platform development. Skilled at building robust, scalable, and maintainable applications across different platforms.</p>
-          <div class="skill-progress"><div class="skill-progress-fill"></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Portfolio -->
-    <section class="container-custom container py-5" id="portfolio">
-      <div class="section-header reveal">
-        <h2>Portfolio</h2>
-        <p class="section-subtitle">A collection of projects I've worked on.</p>
-      </div>
-      <div class="portfolio-grid reveal-stagger">
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project1.png" class="img-fluid" alt="Stylish Application" />
-              <div class="hover-overlay">
-                <p>Stylish is a modern app that showcases the latest fashion trends and clothing styles. It provides a simple browsing experience with high-quality images and detailed product information. Users can explore categories, compare items, and check prices, making shopping smooth and convenient.</p>
+          <div class="tree" role="tree">
+            <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>my-portfolio</button>
+            <div class="tree-group">
+              <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>src</button>
+              <div class="tree-group">
+                <button class="tree-file" data-goto="main"><span class="fi fi-kt">K</span>Main.kt</button>
+                <button class="tree-file" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
+              </div>
+              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">8</span></button>
+              <div class="tree-group" id="tree-projects"></div>
+              <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>docs</button>
+              <div class="tree-group">
+                <button class="tree-file" data-goto="about"><span class="fi fi-git"><i class="fa-solid fa-code-commit"></i></span>about.log</button>
+                <button class="tree-file" data-goto="cv"><span class="fi fi-yaml">Y</span>resume.yaml</button>
+                <a class="tree-file" href="files/cv.pdf" download><span class="fi fi-pdf"><i class="fa-regular fa-file-pdf"></i></span>cv.pdf<i class="fa-solid fa-download tree-dl"></i></a>
               </div>
             </div>
-            <div class="card-body">
-              <h6 class="card-title">Stylish Application</h6>
-              <p class="card-text">Flutter Framework</p>
-            </div>
           </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project3.png" class="img-fluid" alt="Health Life" />
-              <div class="hover-overlay">
-                <p>Health Life is a complete health app that tracks your steps, calories, and daily activities. It offers medical tips, daily health tasks, and a personalized nutrition plan. The app also includes a smart health chatbot to provide guidance, helping you maintain a healthier lifestyle easily.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">Health Life</h6>
-              <p class="card-text">Android – Jetpack Compose</p>
-            </div>
+          <div class="explorer-outline">
+            <p class="outline-title">Outline</p>
+            <ol class="outline" id="outline"></ol>
           </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project4.png" class="img-fluid" alt="Target Math" />
-              <div class="hover-overlay">
-                <p>Target Math is an educational app linked to Moodle that helps students access materials, track assignments, and take quizzes easily. It includes interactive tools, forums, and messaging with teachers, making learning more organized and engaging.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">Target Math</h6>
-              <p class="card-text">Flutter Framework</p>
-            </div>
-          </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project5.png" class="img-fluid" alt="Code Icons E-commerce" />
-              <div class="hover-overlay">
-                <p>Code Icons E-Commerce is software for managing physical stores, helping owners control products, inventories, sales, and purchases easily. It tracks stock, manages invoices, monitors customers and suppliers, and provides reports on sales and profits. The app also supports promotions, staff tasks, and overall store performance, making management more efficient.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">Code Icons E-commerce</h6>
-              <p class="card-text">Flutter Framework</p>
-            </div>
-          </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project7.png" class="img-fluid" alt="GoHub" />
-              <div class="hover-overlay">
-                <p>GoHub is an app that showcases hotels, tourist attractions, and activities across different cities for travelers. It helps users easily explore top destinations and allows booking directly through the hotels' official booking platforms, providing a more organized and convenient travel experience.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">GoHub</h6>
-              <p class="card-text">Android – Jetpack Compose</p>
-            </div>
-          </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project2.png" class="img-fluid" alt="House booking" />
-              <div class="hover-overlay">
-                <p>House booking apps help users easily find suitable apartments and homes, offering clear photos, accurate prices, and filters that make the booking process faster and more convenient. These apps also provide complete property details to help users make better decisions.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">House booking</h6>
-              <p class="card-text">Android – XML</p>
-            </div>
-          </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project6.png" class="img-fluid" alt="DC Verification" />
-              <div class="hover-overlay">
-                <p>DC Verification is a software that allows verifying client information at the Chamber of Commerce in Damietta efficiently. The app uses QR codes and other payment data to ensure accuracy and speed up administrative procedures.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">DC Verification</h6>
-              <p class="card-text">Flutter Framework</p>
-            </div>
-          </div>
-        </div>
-        <div class="project-card-wrap">
-          <div class="project-card">
-            <div class="card-img-wrap">
-              <img src="images/project8.png" class="img-fluid" alt="Fien Application" />
-              <div class="hover-overlay">
-                <p>Fain Application is designed to help people find lost items. Anyone who finds something can upload it to the app with details, and users who lost an item can browse reports to check if someone has found it. The app also enables direct communication between both parties to make recovering lost items easier and faster.</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <h6 class="card-title">Fien Application</h6>
-              <p class="card-text">Flutter Framework</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        </aside>
+        <div class="scrim" id="scrim"></div>
 
-    <!-- About -->
-    <section class="container-custom container py-5" id="about">
-      <div class="section-header reveal">
-        <h2>About</h2>
-        <p class="section-subtitle">Learn more about me, my background, and what motivates me.</p>
-      </div>
-      <div class="about-timeline reveal-stagger">
-        <div class="timeline-item">
-          <div class="timeline-dot">
-            <img src="images/about1.webp" alt="Education" />
+        <!-- Editor -->
+        <main class="editor-area">
+          <div class="tabs" role="tablist" aria-label="Open files">
+            <button class="tab" role="tab" data-goto="main"><span class="fi fi-kt">K</span>Main.kt</button>
+            <button class="tab" role="tab" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
+            <button class="tab" role="tab" data-goto="portfolio"><span class="fi fi-dir"><i class="fa-regular fa-folder"></i></span>projects</button>
+            <button class="tab" role="tab" data-goto="about"><span class="fi fi-git"><i class="fa-solid fa-code-commit"></i></span>about.log</button>
+            <button class="tab" role="tab" data-goto="cv"><span class="fi fi-yaml">Y</span>resume.yaml</button>
           </div>
-          <div class="timeline-content col-md-5">
-            <h5>2020–2024</h5>
-            <h5>Computer Science Education</h5>
-            <p>During this period, I studied at the Faculty of Computers and Information, majoring in Software Engineering. I built a solid foundation in programming, system design, algorithms, and software architecture. I also joined several external training programs, including the well-known ITI Android track, which strengthened my practical skills in developing high-quality mobile applications.</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot">
-            <img src="images/about2.jpg" alt="Work" />
-          </div>
-          <div class="timeline-content col-md-5">
-            <h5>2022–2025</h5>
-            <h5>Professional Work Experience</h5>
-            <p>During this period, I focused on developing high-quality mobile applications using both Android and Flutter. I worked on multiple projects across different companies, contributing to creating stable, user-friendly, and efficient apps. Collaborating with diverse teams and handling real-world challenges allowed me to gain valuable hands-on experience, refine my skills, and build solutions that make a tangible impact.</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot">
-            <img src="images/about3.jpg" alt="Freelance" />
-          </div>
-          <div class="timeline-content col-md-5">
-            <h5>2022–Present</h5>
-            <h5>Freelance Development</h5>
-            <p>Alongside my studies and professional work, I have been working as a freelance developer since 2020. This experience allowed me to build custom applications for different clients and industries while strengthening my communication and client-management skills. Working independently also gave me the freedom to innovate, explore new technologies, and gain broad technical experience.</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot">
-            <img src="images/about4.png" alt="Future" />
-          </div>
-          <div class="timeline-content col-md-5">
-            <h5>Future</h5>
-            <h5>Vision and Ambition</h5>
-            <p>In the coming years, I aim to further deepen my expertise in mobile development across all platforms, including Android, iOS, and cross-platform technologies. I am also passionate about exploring Artificial Intelligence and finding ways to integrate it into mobile applications that deliver real value to users. My goal is to continue creating innovative, impactful, and modern digital solutions that make a positive difference.</p>
-          </div>
-        </div>
-        <div class="timeline-item justify-content-center">
-          <div class="hire-badge">Your<br>Next<br>Hire</div>
-        </div>
-      </div>
-    </section>
+          <div class="breadcrumbs" id="breadcrumbs">my-portfolio <i class="fa-solid fa-chevron-right"></i> src <i class="fa-solid fa-chevron-right"></i> <b>Main.kt</b></div>
 
-    <!-- CV -->
-    <section class="container-custom container py-5 cv-section" id="cv">
-      <div class="section-header reveal">
-        <h2>Curriculum Vitae</h2>
-        <p class="section-subtitle">A selected showcase of the professional and academic projects I have completed in mobile development and software engineering.</p>
+          <div class="editor-wrap">
+            <div class="editor" id="editor" tabindex="-1">
+              <div class="gutter" id="gutter" aria-hidden="true"></div>
+              <div class="current-line" id="current-line" aria-hidden="true"></div>
+
+              <div class="code" id="code">
+                <!-- ============ Main.kt ============ -->
+                <section class="file hero" id="main" data-file="Main.kt" data-path="src" data-lang="Kotlin">
+                  <div class="hero-grid">
+                    <div class="hero-code">
+                      <h1 class="sr-only">Kareem Mustafa, Mobile Application Developer</h1>
+                      <pre class="typed" id="typed" aria-hidden="true"><code id="typed-code"></code><span class="caret" id="caret"></span></pre>
+                      <div class="hero-actions" id="hero-actions">
+                        <a class="btn btn-primary" href="#cv" data-goto="cv"><i class="fa-solid fa-play" aria-hidden="true"></i>Run hire()</a>
+                        <a class="btn btn-ghost" href="files/cv.pdf" download><i class="fa-solid fa-download" aria-hidden="true"></i>Download CV</a>
+                      </div>
+                      <p class="hint" id="hint"><span class="c">// Press</span> <kbd>Ctrl</kbd> <kbd>K</kbd> <span class="c">to jump to any file</span></p>
+                    </div>
+
+                    <div class="device-wrap">
+                      <div class="device-label"><span class="led"></span>Pixel emulator</div>
+                      <div class="device" id="device">
+                        <div class="device-notch"></div>
+                        <div class="screen" id="screen">
+                          <div class="screen-boot" id="screen-boot">
+                            <span class="boot-logo">K</span>
+                            <span class="boot-bar"><i></i></span>
+                          </div>
+                          <div class="screen-app">
+                            <div class="app-status"><span id="clock">9:41</span><span><i class="fa-solid fa-signal"></i> <i class="fa-solid fa-wifi"></i> <i class="fa-solid fa-battery-three-quarters"></i></span></div>
+                            <div class="app-hero">
+                              <img src="images/profile.jpg" alt="Kareem Mustafa" class="app-avatar" />
+                              <p class="app-name">Kareem Mustafa</p>
+                              <p class="app-role">Mobile Application Developer</p>
+                              <div class="app-chips"><span>Kotlin</span><span>Flutter</span><span>Compose</span><span>KMP</span></div>
+                            </div>
+                            <div class="app-stats">
+                              <div><b>8</b><span>projects</span></div>
+                              <div><b>2021</b><span>building since</span></div>
+                            </div>
+                            <a class="app-cta" href="mailto:kareemabunaga@gmail.com"><i class="fa-regular fa-envelope"></i> Hire me</a>
+                            <div class="app-nav"><i></i></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- ============ skills.json ============ -->
+                <section class="file" id="skills" data-file="skills.json" data-path="src" data-lang="JSON">
+                  <header class="file-head" data-reveal>
+                    <p class="file-cmd"><span class="prompt">❯</span> cat src/skills.json</p>
+                    <h2 class="file-title">Skills</h2>
+                    <p class="file-sub"><span class="c">/* Continuously improving my skills and knowledge in the field. */</span></p>
+                  </header>
+                  <div class="json">
+                    <span class="pun">{</span>
+                    <article class="skill" data-reveal style="--level: 92">
+                      <div class="skill-key"><img src="images/android.svg" alt="" /><h3><span class="s">"Android Development"</span></h3><span class="pun">: {</span></div>
+                      <div class="skill-body">
+                        <p><span class="a">"stack"</span><span class="pun">:</span> <span class="s">"Kotlin, Jetpack Compose, XML"</span><span class="pun">,</span></p>
+                        <p class="skill-desc"><span class="a">"about"</span><span class="pun">:</span> <span class="s">"Proficient in Android development using Kotlin. Experienced in building responsive, user-friendly mobile applications and implementing modern development practices."</span><span class="pun">,</span></p>
+                        <p class="skill-level"><span class="a">"level"</span><span class="pun">:</span> <span class="n counter" data-to="92">0</span> <span class="bar"><i></i></span></p>
+                      </div>
+                      <span class="pun">},</span>
+                    </article>
+                    <article class="skill" data-reveal style="--level: 88">
+                      <div class="skill-key"><img src="images/flutter.svg" alt="" /><h3><span class="s">"Flutter Development"</span></h3><span class="pun">: {</span></div>
+                      <div class="skill-body">
+                        <p><span class="a">"stack"</span><span class="pun">:</span> <span class="s">"Dart, Flutter, Firebase"</span><span class="pun">,</span></p>
+                        <p class="skill-desc"><span class="a">"about"</span><span class="pun">:</span> <span class="s">"Skilled in Flutter framework for cross-platform apps. Experienced in creating interactive, efficient, and visually appealing mobile applications."</span><span class="pun">,</span></p>
+                        <p class="skill-level"><span class="a">"level"</span><span class="pun">:</span> <span class="n counter" data-to="88">0</span> <span class="bar"><i></i></span></p>
+                      </div>
+                      <span class="pun">},</span>
+                    </article>
+                    <article class="skill" data-reveal style="--level: 85">
+                      <div class="skill-key"><img src="images/kotlin.svg" alt="" /><h3><span class="s">"KMP Development"</span></h3><span class="pun">: {</span></div>
+                      <div class="skill-body">
+                        <p><span class="a">"stack"</span><span class="pun">:</span> <span class="s">"Kotlin Multiplatform"</span><span class="pun">,</span></p>
+                        <p class="skill-desc"><span class="a">"about"</span><span class="pun">:</span> <span class="s">"Experienced in Kotlin multi-platform development. Skilled at building robust, scalable, and maintainable applications across different platforms."</span><span class="pun">,</span></p>
+                        <p class="skill-level"><span class="a">"level"</span><span class="pun">:</span> <span class="n counter" data-to="85">0</span> <span class="bar"><i></i></span></p>
+                      </div>
+                      <span class="pun">}</span>
+                    </article>
+                    <span class="pun">}</span>
+                  </div>
+                </section>
+
+                <!-- ============ projects/ ============ -->
+                <section class="file" id="portfolio" data-file="projects" data-path="" data-lang="Folder">
+                  <header class="file-head" data-reveal>
+                    <p class="file-cmd"><span class="prompt">❯</span> ls projects/ <span class="c">--sort=recent</span></p>
+                    <h2 class="file-title">Portfolio</h2>
+                    <p class="file-sub"><span class="c">// A collection of projects I've worked on. Open one to read more.</span></p>
+                  </header>
+                  <div class="projects" id="projects">
+                    <button class="project" data-reveal data-file="stylish_app.dart" data-lang="dart">
+                      <span class="project-bar"><span class="fi fi-dart">D</span>stylish_app.dart</span>
+                      <span class="project-img"><img src="images/project1.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Stylish Application</span><span class="project-stack">Flutter Framework</span></span>
+                      <span class="project-desc">Stylish is a modern app that showcases the latest fashion trends and clothing styles. It provides a simple browsing experience with high-quality images and detailed product information. Users can explore categories, compare items, and check prices, making shopping smooth and convenient.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="HealthLife.kt" data-lang="kt">
+                      <span class="project-bar"><span class="fi fi-kt">K</span>HealthLife.kt</span>
+                      <span class="project-img"><img src="images/project3.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Health Life</span><span class="project-stack">Android – Jetpack Compose</span></span>
+                      <span class="project-desc">Health Life is a complete health app that tracks your steps, calories, and daily activities. It offers medical tips, daily health tasks, and a personalized nutrition plan. The app also includes a smart health chatbot to provide guidance, helping you maintain a healthier lifestyle easily.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="target_math.dart" data-lang="dart">
+                      <span class="project-bar"><span class="fi fi-dart">D</span>target_math.dart</span>
+                      <span class="project-img"><img src="images/project4.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Target Math</span><span class="project-stack">Flutter Framework</span></span>
+                      <span class="project-desc">Target Math is an educational app linked to Moodle that helps students access materials, track assignments, and take quizzes easily. It includes interactive tools, forums, and messaging with teachers, making learning more organized and engaging.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="code_icons_store.dart" data-lang="dart">
+                      <span class="project-bar"><span class="fi fi-dart">D</span>code_icons_store.dart</span>
+                      <span class="project-img"><img src="images/project5.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Code Icons E-commerce</span><span class="project-stack">Flutter Framework</span></span>
+                      <span class="project-desc">Code Icons E-Commerce is software for managing physical stores, helping owners control products, inventories, sales, and purchases easily. It tracks stock, manages invoices, monitors customers and suppliers, and provides reports on sales and profits. The app also supports promotions, staff tasks, and overall store performance, making management more efficient.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="GoHub.kt" data-lang="kt">
+                      <span class="project-bar"><span class="fi fi-kt">K</span>GoHub.kt</span>
+                      <span class="project-img"><img src="images/project7.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">GoHub</span><span class="project-stack">Android – Jetpack Compose</span></span>
+                      <span class="project-desc">GoHub is an app that showcases hotels, tourist attractions, and activities across different cities for travelers. It helps users easily explore top destinations and allows booking directly through the hotels' official booking platforms, providing a more organized and convenient travel experience.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="HouseBooking.kt" data-lang="kt">
+                      <span class="project-bar"><span class="fi fi-kt">K</span>HouseBooking.kt</span>
+                      <span class="project-img"><img src="images/project2.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">House booking</span><span class="project-stack">Android – XML</span></span>
+                      <span class="project-desc">House booking apps help users easily find suitable apartments and homes, offering clear photos, accurate prices, and filters that make the booking process faster and more convenient. These apps also provide complete property details to help users make better decisions.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="dc_verification.dart" data-lang="dart">
+                      <span class="project-bar"><span class="fi fi-dart">D</span>dc_verification.dart</span>
+                      <span class="project-img"><img src="images/project6.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">DC Verification</span><span class="project-stack">Flutter Framework</span></span>
+                      <span class="project-desc">DC Verification is a software that allows verifying client information at the Chamber of Commerce in Damietta efficiently. The app uses QR codes and other payment data to ensure accuracy and speed up administrative procedures.</span>
+                    </button>
+                    <button class="project" data-reveal data-file="fien_app.dart" data-lang="dart">
+                      <span class="project-bar"><span class="fi fi-dart">D</span>fien_app.dart</span>
+                      <span class="project-img"><img src="images/project8.png" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Fien Application</span><span class="project-stack">Flutter Framework</span></span>
+                      <span class="project-desc">Fain Application is designed to help people find lost items. Anyone who finds something can upload it to the app with details, and users who lost an item can browse reports to check if someone has found it. The app also enables direct communication between both parties to make recovering lost items easier and faster.</span>
+                    </button>
+                  </div>
+                </section>
+
+                <!-- ============ about.log ============ -->
+                <section class="file" id="about" data-file="about.log" data-path="docs" data-lang="Git log">
+                  <header class="file-head" data-reveal>
+                    <p class="file-cmd"><span class="prompt">❯</span> git log --graph <span class="c">--author="Kareem"</span></p>
+                    <h2 class="file-title">About</h2>
+                    <p class="file-sub"><span class="c">// Learn more about me, my background, and what motivates me.</span></p>
+                  </header>
+                  <ol class="gitlog" id="gitlog">
+                    <li class="commit commit-head" data-reveal>
+                      <span class="node"></span>
+                      <div class="commit-body">
+                        <p class="commit-line"><span class="hash">HEAD</span><span class="ref ref-head">main</span><span class="ref">open to work</span></p>
+                        <h3 class="hire">Your next hire</h3>
+                      </div>
+                    </li>
+                    <li class="commit" data-reveal>
+                      <span class="node"></span>
+                      <div class="commit-body">
+                        <p class="commit-line"><span class="hash">f7c2a19</span><span class="ref">Future</span></p>
+                        <h3>Vision and Ambition</h3>
+                        <div class="commit-row">
+                          <p>In the coming years, I aim to further deepen my expertise in mobile development across all platforms, including Android, iOS, and cross-platform technologies. I am also passionate about exploring Artificial Intelligence and finding ways to integrate it into mobile applications that deliver real value to users. My goal is to continue creating innovative, impactful, and modern digital solutions that make a positive difference.</p>
+                          <img src="images/about4.png" alt="" loading="lazy" />
+                        </div>
+                      </div>
+                    </li>
+                    <li class="commit" data-reveal>
+                      <span class="node"></span>
+                      <div class="commit-body">
+                        <p class="commit-line"><span class="hash">3be81d4</span><span class="ref">2022 – Present</span></p>
+                        <h3>Freelance Development</h3>
+                        <div class="commit-row">
+                          <p>Alongside my studies and professional work, I have been working as a freelance developer since 2020. This experience allowed me to build custom applications for different clients and industries while strengthening my communication and client-management skills. Working independently also gave me the freedom to innovate, explore new technologies, and gain broad technical experience.</p>
+                          <img src="images/about3.jpg" alt="" loading="lazy" />
+                        </div>
+                      </div>
+                    </li>
+                    <li class="commit" data-reveal>
+                      <span class="node"></span>
+                      <div class="commit-body">
+                        <p class="commit-line"><span class="hash">9a04e6c</span><span class="ref">2022 – 2025</span></p>
+                        <h3>Professional Work Experience</h3>
+                        <div class="commit-row">
+                          <p>During this period, I focused on developing high-quality mobile applications using both Android and Flutter. I worked on multiple projects across different companies, contributing to creating stable, user-friendly, and efficient apps. Collaborating with diverse teams and handling real-world challenges allowed me to gain valuable hands-on experience, refine my skills, and build solutions that make a tangible impact.</p>
+                          <img src="images/about2.jpg" alt="" loading="lazy" />
+                        </div>
+                      </div>
+                    </li>
+                    <li class="commit" data-reveal>
+                      <span class="node"></span>
+                      <div class="commit-body">
+                        <p class="commit-line"><span class="hash">1d5f7b0</span><span class="ref">2020 – 2024</span><span class="ref ref-root">initial commit</span></p>
+                        <h3>Computer Science Education</h3>
+                        <div class="commit-row">
+                          <p>During this period, I studied at the Faculty of Computers and Information, majoring in Software Engineering. I built a solid foundation in programming, system design, algorithms, and software architecture. I also joined several external training programs, including the well-known ITI Android track, which strengthened my practical skills in developing high-quality mobile applications.</p>
+                          <img src="images/about1.webp" alt="" loading="lazy" />
+                        </div>
+                      </div>
+                    </li>
+                  </ol>
+                </section>
+
+                <!-- ============ resume.yaml ============ -->
+                <section class="file" id="cv" data-file="resume.yaml" data-path="docs" data-lang="YAML">
+                  <header class="file-head" data-reveal>
+                    <p class="file-cmd"><span class="prompt">❯</span> open docs/resume.yaml</p>
+                    <h2 class="file-title">Curriculum Vitae</h2>
+                    <p class="file-sub"><span class="c"># A selected showcase of the professional and academic projects I have completed in mobile development and software engineering.</span></p>
+                  </header>
+
+                  <div class="cv-grid">
+                    <aside class="profile" data-reveal>
+                      <div class="profile-photo"><img src="images/profile.jpg" alt="Kareem Mustafa" loading="lazy" /></div>
+                      <h3 class="profile-name">Kareem Mustafa</h3>
+                      <p class="profile-role">Mobile Application Developer</p>
+                      <ul class="contact">
+                        <li><i class="fa-regular fa-envelope"></i><a href="mailto:kareemabunaga@gmail.com">kareemabunaga@gmail.com</a></li>
+                        <li><i class="fa-solid fa-phone"></i><a href="tel:+966530572149">+966 530572149</a></li>
+                        <li><i class="fa-brands fa-whatsapp"></i><a href="https://wa.me/201024115925" target="_blank" rel="noopener">+20 1024115925</a></li>
+                        <li><i class="fa-solid fa-location-dot"></i><span>Saudi Arabia, Riyadh</span></li>
+                        <li><i class="fa-regular fa-file-pdf"></i><a href="files/cv.pdf" target="_blank" rel="noopener">CV</a></li>
+                      </ul>
+                      <ul class="socials">
+                        <li><a href="https://x.com/abunaga14?t=ksFjSMzCmtQwWTD91YJ1HQ&s=09" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a></li>
+                        <li><a href="https://www.facebook.com/share/1ZcHQPfmZd/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+                        <li><a href="https://www.linkedin.com/in/karim-mustafa-451471216?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a></li>
+                      </ul>
+                      <a class="btn btn-primary btn-block" href="files/cv.pdf" download><i class="fa-solid fa-download" aria-hidden="true"></i>Download CV</a>
+                    </aside>
+
+                    <div class="yaml">
+                      <div class="y-block" data-reveal>
+                        <h3 class="y-key">profile<span class="pun">:</span> <span class="op">&gt;</span></h3>
+                        <p class="y-text">A motivated mobile developer with a strong background in software engineering, experienced in Android, Flutter, and cross-platform development. Passionate about building modern applications, improving user experiences, and continuously expanding technical skills. Dedicated to delivering high-quality solutions across academic, professional, and freelance projects.</p>
+                      </div>
+                      <div class="y-block" data-reveal>
+                        <h3 class="y-key">highlights_of_qualifications<span class="pun">:</span></h3>
+                        <ul class="y-list">
+                          <li>Strong background in mobile development with hands-on experience in Android and Flutter.</li>
+                          <li>Solid understanding of software engineering principles and modern development practices.</li>
+                          <li>Proven ability to build scalable, user-friendly, and high-quality applications.</li>
+                          <li>Academically trained with a strong foundation in programming concepts and software development.</li>
+                        </ul>
+                      </div>
+                      <div class="y-block" data-reveal>
+                        <h3 class="y-key">education<span class="pun">:</span></h3>
+                        <dl class="y-entries">
+                          <div class="y-entry"><dt><span class="y-sub">years:</span> <span class="s">2020 – 2024</span></dt>
+                            <dd><span class="y-sub">degree:</span> Bachelor's Degree in Software Engineering</dd>
+                            <dd><span class="y-sub">faculty:</span> Faculty of Computers and Information</dd>
+                            <dd><span class="y-sub">school:</span> Egypt – Mansoura University</dd></div>
+                        </dl>
+                      </div>
+                      <div class="y-block" data-reveal>
+                        <h3 class="y-key">work_experience<span class="pun">:</span></h3>
+                        <dl class="y-entries">
+                          <div class="y-entry"><dt><span class="y-sub">years:</span> <span class="s">2023 – 2025</span></dt><dd><span class="y-sub">role:</span> Flutter Developer</dd><dd><span class="y-sub">at:</span> Code Icons Company</dd></div>
+                          <div class="y-entry"><dt><span class="y-sub">years:</span> <span class="s">2022 – 2023</span></dt><dd><span class="y-sub">role:</span> Android Developer</dd><dd><span class="y-sub">at:</span> GATE its Company</dd></div>
+                          <div class="y-entry"><dt><span class="y-sub">years:</span> <span class="s">2021</span></dt><dd><span class="y-sub">role:</span> Android Developer</dd><dd><span class="y-sub">at:</span> ITI</dd></div>
+                        </dl>
+                      </div>
+                      <div class="y-block y-two" data-reveal>
+                        <div>
+                          <h3 class="y-key">technical_skills<span class="pun">:</span></h3>
+                          <ul class="y-tags">
+                            <li>Kotlin</li><li>Flutter</li><li>Android Development</li><li>Jetpack Compose</li><li>Cross-Platform Development</li><li>Kotlin multi-platform</li><li>Firebase</li><li>Git</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 class="y-key">personal_interests<span class="pun">:</span></h3>
+                          <ul class="y-tags y-tags-alt">
+                            <li>Mobile App Development</li><li>Exploring Artificial Intelligence</li><li>Learning New Programming Technologies</li><li>Data Analysis</li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="y-block" data-reveal>
+                        <h3 class="y-key">extracurricular_activities<span class="pun">:</span></h3>
+                        <dl class="y-entries">
+                          <div class="y-entry"><dt><span class="y-sub">club:</span> <span class="s">Faculty Tech Community – Software Engineering Club</span></dt>
+                            <dd><span class="y-sub">role:</span> Volunteer – Event Organizer</dd>
+                            <dd><span class="y-sub">about:</span> Helped organize technical sessions and programming meetups, supporting new students and contributing to building a collaborative learning environment.</dd></div>
+                        </dl>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <footer class="eof" data-reveal>
+                  <p><span class="c">// Thank you for visiting my portfolio. Let's create something amazing together!</span></p>
+                  <p class="eof-mark">EOF</p>
+                </footer>
+              </div>
+            </div>
+
+            <div class="minimap" id="minimap" aria-hidden="true">
+              <div class="minimap-track" id="minimap-track"></div>
+              <div class="minimap-view" id="minimap-view"></div>
+            </div>
+          </div>
+
+          <!-- Terminal -->
+          <section class="panel" id="panel" aria-label="Terminal">
+            <div class="panel-head">
+              <div class="panel-tabs"><span class="is-active">Terminal</span><span>Build</span><span>Problems <b class="badge">0</b></span></div>
+              <button class="icon-btn" id="panel-close" aria-label="Hide terminal"><i class="fa-solid fa-chevron-down"></i></button>
+            </div>
+            <div class="term" id="term">
+              <div class="term-out" id="term-out" aria-live="polite"></div>
+              <form class="term-line" id="term-form" autocomplete="off">
+                <label for="term-input" class="term-prompt"><span class="u">kareem</span>@portfolio <span class="d">~</span> ❯</label>
+                <input id="term-input" class="term-input" type="text" spellcheck="false" placeholder="type help" aria-label="Terminal command" />
+              </form>
+            </div>
+          </section>
+        </main>
       </div>
-      <div class="row reveal-stagger">
-        <div class="col-lg-4 mt-5 order-lg-0 order-1 text-center">
-          <div class="card-profile">
-            <img class="img-fluid" src="images/profile.jpg" alt="Kareem Mustafa" />
-            <h2 class="mt-3">Kareem Mustafa</h2>
-            <ul class="list-unstyled contact-info">
-              <li><i class="fas fa-envelope me-2"></i><a href="mailto:kareemabunaga@gmail.com" target="_blank" rel="noopener">kareemabunaga@gmail.com</a></li>
-              <li><i class="fas fa-phone me-2"></i><a href="tel:+966530572149" target="_blank" rel="noopener">+966 530572149</a></li>
-              <li><i class="fas fa-phone me-2"></i><a href="https://wa.me/201024115925" target="_blank" rel="noopener">+20 1024115925</a></li>
-              <li><i class="fas fa-map-marker-alt me-2"></i> Saudi Arabia, Riyadh</li>
-              <li><i class="fas fa-file-pdf me-2"></i><a href="files/cv.pdf" target="_blank" rel="noopener">CV</a></li>
-            </ul>
-            <ul class="social-icons d-flex justify-content-center flex-wrap list-unstyled p-0 my-3 gap-2">
-              <li><a href="https://x.com/abunaga14?t=ksFjSMzCmtQwWTD91YJ1HQ&s=09" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a></li>
-              <li><a href="https://www.facebook.com/share/1ZcHQPfmZd/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
-              <li><a href="https://www.linkedin.com/in/karim-mustafa-451471216?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a></li>
-            </ul>
-            <h5>Technical Skills</h5>
-            <ul class="list-unstyled">
-              <li>Kotlin</li>
-              <li>Flutter</li>
-              <li>Android Development</li>
-              <li>Jetpack Compose</li>
-              <li>Cross-Platform Development</li>
-              <li>Kotlin multi-platform</li>
-              <li>Firebase</li>
-              <li>Git</li>
-            </ul>
-            <h5>Personal Interests</h5>
-            <ul class="list-unstyled">
-              <li>Mobile App Development</li>
-              <li>Exploring Artificial Intelligence</li>
-              <li>Learning New Programming Technologies</li>
-              <li>Data Analysis</li>
-            </ul>
+
+      <!-- Status bar -->
+      <footer class="statusbar">
+        <span class="sb-item sb-branch"><i class="fa-solid fa-code-branch"></i> main</span>
+        <span class="sb-item sb-sync" id="sb-sync"><i class="fa-solid fa-rotate"></i></span>
+        <span class="sb-item hide-sm"><i class="fa-regular fa-circle-xmark"></i> 0 <i class="fa-solid fa-triangle-exclamation"></i> 0</span>
+        <span class="sb-spacer"></span>
+        <span class="sb-item hide-sm" id="sb-pos">Ln 1, Col 1</span>
+        <span class="sb-item hide-sm">UTF-8</span>
+        <span class="sb-item" id="sb-lang">Kotlin</span>
+        <button class="sb-item sb-btn" id="sb-terminal" aria-label="Show or hide terminal"><i class="fa-solid fa-terminal"></i></button>
+        <span class="sb-item sb-live"><i class="dot"></i> Available for work</span>
+      </footer>
+    </div>
+
+    <!-- Command palette -->
+    <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Go to file" hidden>
+      <div class="palette-box">
+        <input class="palette-input" id="palette-input" type="text" placeholder="Go to file or section…" aria-label="Search files" autocomplete="off" />
+        <ul class="palette-list" id="palette-list" role="listbox"></ul>
+      </div>
+    </div>
+
+    <!-- Project peek -->
+    <dialog class="peek" id="peek" aria-labelledby="peek-title">
+      <div class="peek-bar">
+        <span class="peek-file" id="peek-file"></span>
+        <button class="icon-btn" id="peek-close" aria-label="Close project"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="peek-body">
+        <img id="peek-img" alt="" />
+        <div class="peek-text">
+          <p class="peek-stack" id="peek-stack"></p>
+          <h3 id="peek-title"></h3>
+          <p id="peek-desc"></p>
+          <div class="peek-nav">
+            <button class="btn btn-ghost" id="peek-prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Previous</button>
+            <button class="btn btn-ghost" id="peek-next">Next<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
           </div>
         </div>
-        <div class="col-lg-7 order-lg-1 order-0 mt-5 text-start cv-content">
-          <h3>Profile</h3>
-          <hr />
-          <p>A motivated mobile developer with a strong background in software engineering, experienced in Android, Flutter, and cross-platform development. Passionate about building modern applications, improving user experiences, and continuously expanding technical skills. Dedicated to delivering high-quality solutions across academic, professional, and freelance projects.</p>
-          <br />
-          <h3>Highlights of Qualifications</h3>
-          <hr />
-          <ul>
-            <li>Strong background in mobile development with hands-on experience in Android and Flutter.</li>
-            <li>Solid understanding of software engineering principles and modern development practices.</li>
-            <li>Proven ability to build scalable, user-friendly, and high-quality applications.</li>
-            <li>Academically trained with a strong foundation in programming concepts and software development.</li>
-          </ul>
-          <h3>Education</h3>
-          <hr />
-          <dl>
-            <dt>2020 – 2024</dt>
-            <dd>Egypt – Mansoura University</dd>
-            <dd>Faculty of Computers and Information</dd>
-            <dd>Bachelor's Degree in Software Engineering</dd>
-          </dl>
-          <h3>Work Experience</h3>
-          <hr />
-          <dl>
-            <dt>2021</dt>
-            <dd>Android Developer</dd>
-            <dd>ITI</dd>
-            <dt>2022 – 2023</dt>
-            <dd>Android Developer</dd>
-            <dd>GATE its Company</dd>
-            <dt>2023 – 2025</dt>
-            <dd>Flutter Developer</dd>
-            <dd>Code Icons Company</dd>
-          </dl>
-          <h3>Extracurricular Activities</h3>
-          <hr />
-          <dl>
-            <dt>Faculty Tech Community – Software Engineering Club</dt>
-            <dd>Volunteer – Event Organizer</dd>
-            <dd>Helped organize technical sessions and programming meetups, supporting new students and contributing to building a collaborative learning environment.</dd>
-          </dl>
-        </div>
       </div>
-    </section>
+    </dialog>
 
-    <footer class="site-footer">
-      <p>Thank you for visiting my portfolio. Let's create something amazing together!</p>
-    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous"></script>
     <script src="script.js"></script>
   </body>
 </html>
