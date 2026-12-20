@@ -13,6 +13,77 @@
   var isMobile = function () { return window.matchMedia('(max-width: 860px)').matches; };
   var LH = 24;
 
+  var AR = document.documentElement.lang === 'ar';
+  var RTL = document.documentElement.dir === 'rtl';
+  var T = AR ? {
+    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 8 مشاريع…', 'مزامنة Gradle…', 'جاهز'],
+    installing: 'جارٍ تثبيت KareemMustafa.apk على محاكي Pixel…',
+    launched: 'تم تشغيل التطبيق. اكتب help لتستكشف المعرض من هنا.',
+    toastBuild: 'تم البناء بنجاح: التطبيق يعمل على المحاكي',
+    toastCv: 'جارٍ تحميل السيرة الذاتية',
+    noMatch: 'لا يوجد ملف مطابق. جرّب "kt" أو "dart" أو "cv".',
+    actRun: ['> تشغيل التطبيق', 'Gradle'], actTheme: ['> تبديل الثيم', 'فاتح / داكن'], actAi: ['> أدوات الذكاء الاصطناعي', 'Claude, Cursor, Codex'],
+    actTerm: ['> إظهار أو إخفاء الطرفية', 'Ctrl `'], actCv: ['> تحميل السيرة الذاتية', 'cv.pdf'], actMail: ['> راسل كريم', 'kareemabunaga@gmail.com'],
+    actLang: ['> English version', 'EN'],
+    help: 'الأوامر المتاحة:',
+    helpRows: [['about', 'من أنا'], ['skills', 'المهارات'], ['ai', 'أدوات الذكاء الاصطناعي'], ['projects', 'قائمة المشاريع'],
+      ['open <n>', 'افتح المشروع رقم n'], ['contact', 'طرق التواصل'], ['cv', 'تحميل السيرة الذاتية'],
+      ['goto <file>', 'انتقل إلى main أو skills أو ai أو projects أو about أو cv'], ['theme', 'تبديل الثيم'],
+      ['lang', 'English version'], ['run', 'إعادة بناء وتشغيل التطبيق'], ['clear', 'مسح الطرفية']],
+    about: ['كريم مصطفى، مهندس برمجيات مقيم في الرياض، المملكة العربية السعودية.',
+      'خريج هندسة البرمجيات (جامعة المنصورة، 2024). أبني تطبيقات Flutter وKotlin منذ 2022،',
+      'إلى جانب أنظمة Laravel وعمليات تقنية المعلومات والتطوير بمساعدة الذكاء الاصطناعي.'],
+    skillsRows: [['موبايل', 'Flutter, Dart, Kotlin, Android, iOS'], ['باك إند', 'Laravel, REST APIs, JSON, Firebase'],
+      ['IT', 'الشبكات، TCP/IP، DNS، DHCP، إدارة الأنظمة'], ['المعمارية', 'Clean Architecture, MVVM, SOLID'],
+      ['البيانات', 'SQL, SQLite، التخزين المحلي'], ['الممارسات', 'Git, GitHub، تتبّع الأخطاء، تحسين الأداء']],
+    aiTitle: 'أدوات الذكاء الاصطناعي التي أعمل بها:',
+    aiRows: [['Claude', 'من Anthropic'], ['Cursor', 'محرر أكواد بالذكاء الاصطناعي'], ['Codex', 'وكيل برمجة من OpenAI'], ['ChatGPT', 'من OpenAI'], ['GitHub Copilot', 'من GitHub'], ['Gemini', 'من Google']],
+    aiPractices: 'الممارسات: التطوير بمساعدة AI، ربط واجهات AI، أدوات AI لتطوير البرمجيات',
+    openHint: 'اكتب open ورقم المشروع لقراءة تفاصيله.',
+    openErr: function (a) { return 'open: لا يوجد مشروع "' + a + '". اكتب projects لعرض القائمة.'; },
+    opening: function (f) { return 'جارٍ فتح ' + f + '…'; },
+    contact: ['البريد', 'الهاتف', 'واتساب', 'لينكدإن'],
+    hire: 'اختيار رائع. هذه طرق التواصل معي:',
+    gotoErr: function (a) { return 'goto: ملف غير معروف "' + a + '". جرّب main أو skills أو ai أو projects أو about أو cv.'; },
+    themeSet: function (t) { return 'تم تغيير الثيم إلى ' + (t === 'dark' ? 'الداكن' : 'الفاتح') + '.'; },
+    sudo: 'محاولة جيدة. الصلاحية متاحة فقط لـ: sudo hire-me',
+    notFound: function (c) { return 'الأمر غير موجود: ' + c + '. اكتب help لعرض الأوامر.'; }
+  } : {
+    splash: ['Opening my-portfolio…', 'Indexing 8 projects…', 'Syncing Gradle…', 'Ready'],
+    installing: 'Installing KareemMustafa.apk on Pixel emulator…',
+    launched: 'App launched. Type help to explore this portfolio from here.',
+    toastBuild: 'BUILD SUCCESSFUL: app launched on the emulator',
+    toastCv: 'Downloading cv.pdf',
+    noMatch: 'No matching file. Try "kt", "dart" or "cv".',
+    actRun: ['> Run app', 'Gradle'], actTheme: ['> Toggle theme', 'light / dark'], actAi: ['> AI toolkit', 'Claude, Cursor, Codex'],
+    actTerm: ['> Toggle terminal', 'Ctrl `'], actCv: ['> Download CV', 'cv.pdf'], actMail: ['> Email Kareem', 'kareemabunaga@gmail.com'],
+    actLang: ['> النسخة العربية', 'ع'],
+    help: 'Available commands:',
+    helpRows: [['about', 'who I am'], ['skills', 'what I work with'], ['ai', 'AI tools I build with'], ['projects', 'list my apps'],
+      ['open <n>', 'open project number n'], ['contact', 'how to reach me'], ['cv', 'download my CV'],
+      ['goto <file>', 'jump to main, skills, ai, projects, about or cv'], ['theme', 'switch light or dark'],
+      ['lang', 'النسخة العربية'], ['run', 'build and launch the app again'], ['clear', 'clear the terminal']],
+    about: ['Kareem Mustafa, Software Engineer based in Riyadh, Saudi Arabia.',
+      'Software Engineering graduate (Mansoura University, 2024). Building Flutter and Kotlin apps since 2022,',
+      'plus Laravel systems, IT operations, and AI-assisted development.'],
+    skillsRows: [['Mobile', 'Flutter, Dart, Kotlin, Android, iOS'], ['Backend', 'Laravel, REST APIs, JSON, Firebase'],
+      ['IT', 'Networks, TCP/IP, DNS, DHCP, System Administration'], ['Architecture', 'Clean Architecture, MVVM, SOLID'],
+      ['Data', 'SQL, SQLite, Local Storage'], ['Practices', 'Git, GitHub, Debugging, Performance']],
+    aiTitle: 'AI tools I build with:',
+    aiRows: [['Claude', 'by Anthropic'], ['Cursor', 'AI code editor'], ['Codex', 'coding agent by OpenAI'], ['ChatGPT', 'by OpenAI'], ['GitHub Copilot', 'by GitHub'], ['Gemini', 'by Google']],
+    aiPractices: 'Practices: AI-Assisted Development, AI API Integration, AI Tools for Software Development',
+    openHint: 'Type open <number> to read about one.',
+    openErr: function (a) { return 'open: no project "' + a + '". Run projects to see the list.'; },
+    opening: function (f) { return 'Opening ' + f + '…'; },
+    contact: ['Email', 'Phone', 'WhatsApp', 'LinkedIn'],
+    hire: 'Great choice. Here is how to reach me:',
+    gotoErr: function (a) { return 'goto: unknown file "' + a + '". Try main, skills, ai, projects, about or cv.'; },
+    themeSet: function (t) { return 'Theme set to ' + t + '.'; },
+    sudo: 'Nice try. Permission is only granted for: sudo hire-me',
+    notFound: function (c) { return 'command not found: ' + c + '. Type help to see what works.'; }
+  };
+  var LANG_URL = AR ? 'index.html' : 'ar.html';
+
   var editor = $('#editor');
   var code = $('#code');
   var sections = $$('.file');
@@ -53,7 +124,7 @@
     var el = $('#splash');
     var status = $('#splash-status');
     var fill = $('#splash-fill');
-    var steps = ['Opening my-portfolio…', 'Indexing 8 projects…', 'Syncing Gradle…', 'Ready'];
+    var steps = T.splash;
     var dt = reduceMotion ? 60 : 380;
     steps.forEach(function (s, i) {
       setTimeout(function () {
@@ -85,6 +156,14 @@
     ['k', '    fun '], ['f', 'hire'], ['p', '() = '], ['f', 'contact'], ['p', '('], ['s', '"kareemabunaga@gmail.com"'], ['p', ')\n'],
     ['p', '}']
   ];
+
+  if (AR) {
+    CODE[0] = ['c', '// أهلاً، أنا كريم. أبني تطبيقات موبايل وأنظمة ويب وحلولاً تقنية\n'];
+    CODE.forEach(function (tok, i) {
+      if (tok[1] === '"Software Engineer"') CODE[i] = ['s', '"مهندس برمجيات"'];
+      if (tok[1] === '"Riyadh, Saudi Arabia"') CODE[i] = ['s', '"الرياض، السعودية"'];
+    });
+  }
 
   var typing = { done: false, skip: false };
 
@@ -138,6 +217,7 @@
 
   function print(text, cls, html) {
     var p = document.createElement('p');
+    p.dir = 'auto';
     if (cls) p.className = cls;
     if (html) p.innerHTML = text; else p.textContent = text;
     termOut.appendChild(p);
@@ -176,8 +256,8 @@
       ['> Task :app:mergeDebugResources', 'dim'],
       ['> Task :app:packageDebug', 'dim'],
       ['BUILD SUCCESSFUL in 1s', 'ok'],
-      ['Installing KareemMustafa.apk on Pixel emulator…', 'info'],
-      ['App launched. Type help to explore this portfolio from here.', 'warn']
+      [T.installing, 'info'],
+      [T.launched, 'warn']
     ];
     var dt = reduceMotion ? 0 : 260;
     lines.forEach(function (l, i) {
@@ -190,7 +270,7 @@
         if (i === lines.length - 1) {
           btn.classList.remove('is-running');
           building = false;
-          if (panel.classList.contains('is-closed')) toast('BUILD SUCCESSFUL: app launched on the emulator');
+          if (panel.classList.contains('is-closed')) toast(T.toastBuild);
         }
       }, i * dt);
     });
@@ -232,8 +312,8 @@
     });
     $$('.tree-file[data-goto]').forEach(function (t) { t.classList.toggle('is-active', t.getAttribute('data-goto') === id); });
     var path = sec.getAttribute('data-path');
-    var crumbs = 'my-portfolio <i class="fa-solid fa-chevron-right"></i> ' +
-      (path ? path + ' <i class="fa-solid fa-chevron-right"></i> ' : '') + '<b>' + sec.getAttribute('data-file') + '</b>';
+    var chev = ' <i class="fa-solid fa-chevron-' + (RTL ? 'left' : 'right') + '"></i> ';
+    var crumbs = 'my-portfolio' + chev + (path ? path + chev : '') + '<b>' + sec.getAttribute('data-file') + '</b>';
     $('#breadcrumbs').innerHTML = crumbs;
     $('#sb-lang').textContent = sec.getAttribute('data-lang');
     buildOutline(sec);
@@ -384,7 +464,7 @@
     'it operations': 'fa-solid fa-server'
   };
   $$('.arr li, .y-tags li, .commit-tags li').forEach(function (li) {
-    var spec = ICONS[li.textContent.trim().toLowerCase()];
+    var spec = ICONS[(li.getAttribute('data-ic') || li.textContent).trim().toLowerCase()];
     if (!spec) return;
     var ic;
     if (typeof spec === 'string') {
@@ -552,12 +632,13 @@
       items.push({ label: 'projects/' + p.getAttribute('data-file'), hint: p.querySelector('.project-title').textContent, run: function () { openPeek(i); } });
     });
     items.push(
-      { label: '> Run app', hint: 'Gradle', run: function () { $('#run-btn').click(); } },
-      { label: '> Toggle theme', hint: 'light / dark', run: toggleTheme },
-      { label: '> AI toolkit', hint: 'Claude, Cursor, Codex', run: function () { goto('ai'); } },
-      { label: '> Toggle terminal', hint: 'Ctrl `', run: togglePanel },
-      { label: '> Download CV', hint: 'cv.pdf', run: function () { downloadCV(); } },
-      { label: '> Email Kareem', hint: 'kareemabunaga@gmail.com', run: function () { window.location.href = 'mailto:kareemabunaga@gmail.com'; } }
+      { label: T.actRun[0], hint: T.actRun[1], run: function () { $('#run-btn').click(); } },
+      { label: T.actTheme[0], hint: T.actTheme[1], run: toggleTheme },
+      { label: T.actAi[0], hint: T.actAi[1], run: function () { goto('ai'); } },
+      { label: T.actTerm[0], hint: T.actTerm[1], run: togglePanel },
+      { label: T.actCv[0], hint: T.actCv[1], run: function () { downloadCV(); } },
+      { label: T.actLang[0], hint: T.actLang[1], run: switchLang },
+      { label: T.actMail[0], hint: T.actMail[1], run: function () { window.location.href = 'mailto:kareemabunaga@gmail.com'; } }
     );
     return items;
   }
@@ -570,7 +651,7 @@
       return !q || (it.label + ' ' + it.hint).toLowerCase().indexOf(q) !== -1;
     });
     pSel = Math.min(pSel, Math.max(0, pItems.length - 1));
-    if (!pItems.length) { pList.innerHTML = '<li class="palette-empty">No matching file. Try "kt", "dart" or "cv".</li>'; return; }
+    if (!pItems.length) { pList.innerHTML = '<li class="palette-empty">' + esc(T.noMatch) + '</li>'; return; }
     pList.innerHTML = pItems.map(function (it, i) {
       var label = esc(it.label);
       if (q) {
@@ -617,6 +698,14 @@
     else if (e.key === 'Escape' && !palette.hidden) { closePalette(); }
   });
 
+  /* ---------------- Language switch ---------------- */
+  function switchLang() {
+    window.location.href = LANG_URL + (current ? '#' + current.id : '');
+  }
+  $$('[data-lang-switch]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); switchLang(); });
+  });
+
   /* ---------------- CV download ---------------- */
   function downloadCV() {
     var a = document.createElement('a');
@@ -625,7 +714,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast('Downloading cv.pdf');
+    toast(T.toastCv);
   }
 
   /* ---------------- Terminal commands ---------------- */
@@ -633,18 +722,13 @@
   var hIndex = 0;
   var COMMANDS = {
     help: function () {
-      print('Available commands:', 'info');
-      [
-        ['about', 'who I am'], ['skills', 'what I work with'], ['ai', 'AI tools I build with'], ['projects', 'list my apps'],
-        ['open <n>', 'open project number n'], ['contact', 'how to reach me'], ['cv', 'download my CV'],
-        ['goto <file>', 'jump to main, skills, ai, projects, about or cv'], ['theme', 'switch light or dark'],
-        ['run', 'build and launch the app again'], ['clear', 'clear the terminal']
-      ].forEach(function (c) { print('  ' + (c[0] + '              ').slice(0, 14) + c[1], 'dim'); });
+      print(T.help, 'info');
+      T.helpRows.forEach(function (c) { print('  ' + (c[0] + '              ').slice(0, 14) + c[1], 'dim'); });
     },
     about: function () {
-      print('Kareem Mustafa, Software Engineer based in Riyadh, Saudi Arabia.');
-      print('Software Engineering graduate (Mansoura University, 2024). Building Flutter and Kotlin apps since 2022,', 'dim');
-      print('plus Laravel systems, IT operations, and AI-assisted development.', 'dim');
+      print(T.about[0]);
+      print(T.about[1], 'dim');
+      print(T.about[2], 'dim');
     },
     whoami: function () { COMMANDS.about(); },
     skills: function () {
@@ -652,9 +736,7 @@
         var bar = new Array(Math.round(s[1] / 5) + 1).join('█') + new Array(21 - Math.round(s[1] / 5)).join('░');
         print((s[0] + '                    ').slice(0, 12) + bar + ' ' + s[1] + '%', 'ok');
       });
-      [['Mobile', 'Flutter, Dart, Kotlin, Android, iOS'], ['Backend', 'Laravel, REST APIs, JSON, Firebase'],
-       ['IT', 'Networks, TCP/IP, DNS, DHCP, System Administration'], ['Architecture', 'Clean Architecture, MVVM, SOLID'],
-       ['Data', 'SQL, SQLite, Local Storage'], ['Practices', 'Git, GitHub, Debugging, Performance']].forEach(function (s) {
+      T.skillsRows.forEach(function (s) {
         print((s[0] + '              ').slice(0, 12) + s[1], 'dim');
       });
     },
@@ -662,51 +744,53 @@
       projects.forEach(function (p, i) {
         print('  ' + (i + 1) + '  ' + (p.getAttribute('data-file') + '                         ').slice(0, 24) + p.querySelector('.project-stack').textContent, i % 2 ? 'dim' : '');
       });
-      print('Type open <number> to read about one.', 'info');
+      print(T.openHint, 'info');
     },
     ls: function () { COMMANDS.projects(); },
     ai: function () {
-      print('AI tools I build with:', 'info');
-      [['Claude', 'by Anthropic'], ['Cursor', 'AI code editor'], ['Codex', 'coding agent by OpenAI'], ['ChatGPT', 'by OpenAI'], ['GitHub Copilot', 'by GitHub'], ['Gemini', 'by Google']].forEach(function (t) {
+      print(T.aiTitle, 'info');
+      T.aiRows.forEach(function (t) {
         print('  ' + (t[0] + '                ').slice(0, 16) + t[1], 'ok');
       });
-      print('Practices: AI-Assisted Development, AI API Integration, AI Tools for Software Development', 'dim');
+      print(T.aiPractices, 'dim');
     },
     open: function (arg) {
       var n = parseInt(arg, 10);
       var idx = -1;
       if (!isNaN(n)) idx = n - 1;
       else if (arg) projects.forEach(function (p, i) { if (p.getAttribute('data-file').toLowerCase().indexOf(arg.toLowerCase()) !== -1 && idx < 0) idx = i; });
-      if (idx < 0 || idx >= projects.length) { print('open: no project "' + (arg || '') + '". Run projects to see the list.', 'warn'); return; }
-      print('Opening ' + projects[idx].getAttribute('data-file') + '…', 'ok');
+      if (idx < 0 || idx >= projects.length) { print(T.openErr(arg || ''), 'warn'); return; }
+      print(T.opening(projects[idx].getAttribute('data-file')), 'ok');
       openPeek(idx);
     },
     contact: function () {
-      print('Email     <a href="mailto:kareemabunaga@gmail.com">kareemabunaga@gmail.com</a>', '', true);
-      print('Phone     <a href="tel:+966530572149">+966 530572149</a>', '', true);
-      print('WhatsApp  <a href="https://wa.me/201024115925" target="_blank" rel="noopener">+20 1024115925</a>', '', true);
-      print('LinkedIn  <a href="https://www.linkedin.com/in/karim-mustafa-451471216" target="_blank" rel="noopener">karim-mustafa</a>', '', true);
+      var pad = function (w) { return (w + '          ').slice(0, 10); };
+      print(pad(T.contact[0]) + '<a href="mailto:kareemabunaga@gmail.com" dir="ltr">kareemabunaga@gmail.com</a>', '', true);
+      print(pad(T.contact[1]) + '<a href="tel:+966530572149" dir="ltr">+966 530572149</a>', '', true);
+      print(pad(T.contact[2]) + '<a href="https://wa.me/201024115925" target="_blank" rel="noopener" dir="ltr">+20 1024115925</a>', '', true);
+      print(pad(T.contact[3]) + '<a href="https://www.linkedin.com/in/karim-mustafa-451471216" target="_blank" rel="noopener" dir="ltr">karim-mustafa</a>', '', true);
     },
-    hire: function () { print('Great choice. Here is how to reach me:', 'ok'); COMMANDS.contact(); },
-    cv: function () { downloadCV(); print('Downloading cv.pdf', 'ok'); },
+    hire: function () { print(T.hire, 'ok'); COMMANDS.contact(); },
+    cv: function () { downloadCV(); print(T.toastCv, 'ok'); },
+    lang: function () { switchLang(); },
     goto: function (arg) {
       var map = { main: 'main', 'main.kt': 'main', home: 'main', skills: 'skills', 'skills.json': 'skills', ai: 'ai', 'ai.config.ts': 'ai', projects: 'portfolio', portfolio: 'portfolio', about: 'about', 'about.log': 'about', cv: 'cv', resume: 'cv', 'resume.yaml': 'cv' };
       var id = map[(arg || '').toLowerCase()];
-      if (!id) { print('goto: unknown file "' + (arg || '') + '". Try main, skills, projects, about or cv.', 'warn'); return; }
+      if (!id) { print(T.gotoErr(arg || ''), 'warn'); return; }
       goto(id);
     },
     cd: function (arg) { COMMANDS.goto(arg); },
     theme: function (arg) {
       if (arg === 'dark' || arg === 'light') setTheme(arg); else toggleTheme();
-      print('Theme set to ' + document.documentElement.getAttribute('data-theme') + '.', 'ok');
+      print(T.themeSet(document.documentElement.getAttribute('data-theme')), 'ok');
     },
     run: function () { termOut.innerHTML = ''; runBuild(); },
     clear: function () { termOut.innerHTML = ''; },
-    date: function () { print(new Date().toString()); },
+    date: function () { print(AR ? new Date().toLocaleString('ar-SA-u-nu-latn-ca-gregory') : new Date().toString()); },
     echo: function (arg) { print(arg || ''); },
     sudo: function (arg) {
       if (/hire/.test(arg || '')) { COMMANDS.hire(); return; }
-      print('Nice try. Permission is only granted for: sudo hire-me', 'warn');
+      print(T.sudo, 'warn');
     }
   };
 
@@ -723,7 +807,7 @@
     var cmd = parts.shift().toLowerCase();
     var fn = COMMANDS[cmd];
     if (fn) fn(parts.join(' '));
-    else print('command not found: ' + cmd + '. Type help to see what works.', 'warn');
+    else print(T.notFound(cmd), 'warn');
   });
   $('#term-input').addEventListener('keydown', function (e) {
     if (e.key === 'ArrowUp' && history.length) { hIndex = Math.max(0, hIndex - 1); this.value = history[hIndex]; e.preventDefault(); }
@@ -750,7 +834,11 @@
   buildGutter();
   if (isMobile()) setPanel(false);
 
+  var startAt = (location.hash || '').slice(1);
   splash(function () {
+    if (startAt && document.getElementById(startAt) && startAt !== 'main') {
+      setTimeout(function () { goto(startAt, false); }, 50);
+    }
     pending = $$('[data-reveal]');
     checkReveal();
     typeHero(function () {
