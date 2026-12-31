@@ -739,7 +739,6 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .project:hover .phones .is-front { transform: translateY(-8px); }
 .project:hover .phones .phone:nth-child(2) { transform: translateX(-97%) rotate(-9deg); }
 .project:hover .phones .phone:nth-child(3) { transform: translateX(97%) rotate(9deg); }
-.fi > .fa-mobile-screen { font-size: 9px; }
 
 /* ---------- about.log ---------- */
 .gitlog { position: relative; max-width: 900px; padding-left: 34px; }
