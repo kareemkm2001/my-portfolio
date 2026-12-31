@@ -82,7 +82,7 @@
                 <button class="tree-file" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
                 <button class="tree-file" data-goto="ai"><span class="fi fi-ts">TS</span>ai.config.ts</button>
               </div>
-              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">14</span></button>
+              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">15</span></button>
               <div class="tree-group" id="tree-projects"></div>
               <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>docs</button>
               <div class="tree-group">
@@ -148,7 +148,7 @@
                               <div class="app-chips"><span>Flutter</span><span>Kotlin</span><span>Microsoft 365</span><span>IT</span></div>
                             </div>
                             <div class="app-stats">
-                              <div><b>14</b><span>projects</span></div>
+                              <div><b>15</b><span>projects</span></div>
                               <div><b>2022</b><span>building since</span></div>
                             </div>
                             <a class="app-cta" href="mailto:kareemabunaga@gmail.com"><i class="fa-regular fa-envelope"></i> Hire me</a>
@@ -362,6 +362,30 @@
                         <span data-info="role">Managed and enhanced the existing system at Nabd Information Technology: updates, modifications and backend support for business requirements.</span>
                         <span data-info="tech">PHP | Laravel</span>
                         <span data-info="features">Appointments | Subscriptions and orders | Invoices | Family members under one account | Arabic and English versions</span>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="project-group" data-reveal><h3>Commercial projects: published mobile apps</h3><p>Apps available on Google Play and the App Store. Open one to swipe through its screens.</p></div>
+                  <div class="sites">
+                    <button class="project site site-main app" data-reveal data-file="nabd_family.app" data-lang="app" data-url="https://apps.apple.com/sa/app/id6747680605" data-url-label="App Store" data-url2="https://play.google.com/store/apps/details?id=com.nabd.client_application" data-url2-label="Google Play">
+                      <span class="project-bar"><span class="fi fi-kt"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span>nabd_family.app</span>
+                      <span class="project-img phones" dir="ltr"><span class="phone is-front"><img src="images/apps/nabd-home.jpg" alt="" loading="lazy" /></span><span class="phone"><img src="images/apps/nabd-booking.jpg" alt="" loading="lazy" /></span><span class="phone"><img src="images/apps/nabd-appointments.jpg" alt="" loading="lazy" /></span></span>
+                      <span class="project-meta"><span class="project-title">Nabd Family App</span><span class="project-stack">Mobile App – Android, iOS</span></span>
+                      <span class="project-desc">The client app of Nabd Family Consultation Center. Clients choose a clinic, book a session in person or online, and follow their appointments, subscriptions and invoices.</span>
+                      <span class="site-url" dir="ltr">App Store / Google Play</span>
+                      <span class="project-info" hidden>
+                        <span data-info="problem">Clients need a simple way to find a specialist, book and pay for sessions, and follow what they booked from their phone.</span>
+                        <span data-info="role">Built the client app as part of my work at Nabd Information Technology.</span>
+                        <span data-info="tech">Android | iOS</span>
+                        <span data-info="features">Clinics, services and available times | In-person and online sessions | Appointments and booking requests | Subscriptions with session progress | Invoices, family members and notifications | Fingerprint setting</span>
+                        <span data-shot="images/apps/nabd-home.jpg">Home</span>
+                        <span data-shot="images/apps/nabd-booking.jpg">Choosing a time</span>
+                        <span data-shot="images/apps/nabd-appointments.jpg">Appointments</span>
+                        <span data-shot="images/apps/nabd-subscriptions.jpg">Subscriptions</span>
+                        <span data-shot="images/apps/nabd-subscription.jpg">Subscription details</span>
+                        <span data-shot="images/apps/nabd-account.jpg">Account</span>
+                        <span data-shot="images/apps/nabd-onboarding.jpg">Onboarding</span>
+                        <span data-shot="images/apps/nabd-login.jpg">Sign in</span>
                       </span>
                     </button>
                   </div>
@@ -763,11 +787,22 @@
       </div>
       <div class="peek-body">
         <img id="peek-img" alt="" />
+        <div class="peek-app" id="peek-app" hidden>
+          <div class="phone"><div class="phone-track" id="phone-track" tabindex="0" role="group" aria-label="App screens"></div></div>
+          <div class="phone-nav">
+            <button class="icon-btn" id="shot-prev" aria-label="Previous screen"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <span class="phone-cap" id="shot-cap" aria-live="polite"></span>
+            <button class="icon-btn" id="shot-next" aria-label="Next screen"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
         <div class="peek-text">
           <p class="peek-stack" id="peek-stack"></p>
           <h3 id="peek-title"></h3>
           <dl class="peek-info" id="peek-info"></dl>
-          <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden>Visit site<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          <div class="peek-links">
+            <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden><span>Visit site</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a class="btn btn-ghost peek-link" id="peek-link2" target="_blank" rel="noopener" hidden><span>Google Play</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          </div>
           <div class="peek-nav">
             <button class="btn btn-ghost" id="peek-prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Previous</button>
             <button class="btn btn-ghost" id="peek-next">Next<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>

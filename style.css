@@ -727,6 +727,20 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .site-main .project-meta { padding-top: 24px; }
 .site-main .project-title { font-size: 24px; }
 
+/* Mobile apps: the same card, with the screens in phone frames */
+.phone { position: relative; display: block; aspect-ratio: 560 / 1214; padding: 6px; border-radius: 26px; background: linear-gradient(145deg, #2a3157, #0b0f1f); box-shadow: 0 18px 40px rgba(5, 7, 16, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.phone::after { content: ""; position: absolute; top: 14px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #05070f; }
+.project-img.phones { position: relative; min-height: 330px; aspect-ratio: auto; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 45%, var(--bg-3)), var(--bg-3) 72%); }
+.phones .phone { position: absolute; top: 64px; left: 50%; width: 158px; margin-left: -79px; transition: transform 0.8s var(--ease); }
+.phones .phone.is-front { top: 28px; width: 182px; margin-left: -91px; z-index: 1; }
+.phones .phone:nth-child(2) { transform: translateX(-88%) rotate(-7deg); }
+.phones .phone:nth-child(3) { transform: translateX(88%) rotate(7deg); }
+.phones .phone img, .project:hover .phones .phone img { border-radius: 20px; object-position: top; transform: none; }
+.project:hover .phones .is-front { transform: translateY(-8px); }
+.project:hover .phones .phone:nth-child(2) { transform: translateX(-97%) rotate(-9deg); }
+.project:hover .phones .phone:nth-child(3) { transform: translateX(97%) rotate(9deg); }
+.fi > .fa-mobile-screen { font-size: 9px; }
+
 /* ---------- about.log ---------- */
 .gitlog { position: relative; max-width: 900px; padding-left: 34px; }
 .gitlog::before {
@@ -937,7 +951,17 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .peek-info dd { margin: 2px 0 12px; font-size: 14px; line-height: 1.6; color: var(--fg-dim); }
 .peek-info .y-hl { margin-top: 4px; gap: 3px; }
 .peek-link { align-self: flex-start; }
-.peek-link[hidden] { display: none; }
+.peek-link[hidden], .peek-body > [hidden] { display: none; }
+.peek-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.peek-app { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; padding: 24px 16px 16px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 38%, var(--bg-3)), var(--bg-3) 72%); }
+.peek-app .phone { width: min(278px, 72vw, 36vh); padding: 9px; border-radius: 38px; }
+.peek-app .phone::after { top: 20px; width: 10px; height: 10px; margin-left: -5px; }
+.phone-track { position: relative; display: flex; height: 100%; border-radius: 30px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; background: #f5f6f8; }
+.phone-track::-webkit-scrollbar { display: none; }
+.peek-body .phone-track img { flex: 0 0 100%; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+.phone-nav { display: flex; align-items: center; gap: 10px; }
+.phone-cap { min-width: 170px; text-align: center; font: 12.5px var(--mono); color: var(--fg); }
+[dir="rtl"] .phone-cap { font-family: "Cairo", var(--sans); }
 .peek-nav { display: flex; gap: 10px; margin-top: auto; padding-top: 10px; }
 .peek-nav .btn { height: 38px; padding: 0 14px; font-size: 12.5px; }
 
@@ -973,6 +997,7 @@ body.is-ready .ide { opacity: 1; transform: none; }
   .typed { min-height: 0; }
   .peek-body { grid-template-columns: 1fr; }
   .peek-body img { min-height: 0; aspect-ratio: 2 / 1; }
+  .peek-app .phone { width: min(230px, 60vw, 30vh); }
 }
 
 @media (max-width: 860px) {

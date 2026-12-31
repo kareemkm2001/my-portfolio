@@ -15,7 +15,7 @@
   var AR = document.documentElement.lang === 'ar';
   var RTL = document.documentElement.dir === 'rtl';
   var T = AR ? {
-    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 14 مشروعًا…', 'مزامنة Gradle…', 'جاهز'],
+    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 15 مشروعًا…', 'مزامنة Gradle…', 'جاهز'],
     toastBuild: 'تم البناء بنجاح: التطبيق يعمل على المحاكي',
     toastCv: 'جارٍ تحميل السيرة الذاتية',
     noMatch: 'لا يوجد ملف مطابق. جرّب "kt" أو "dart" أو "cv".',
@@ -24,7 +24,7 @@
     actLang: ['> English version', 'EN'],
     info: { overview: 'فكرة المشروع', problem: 'المشكلة التي يحلها', role: 'دوري في المشروع', tech: 'التقنيات', features: 'أهم الوظائف' }
   } : {
-    splash: ['Opening my-portfolio…', 'Indexing 14 projects…', 'Syncing Gradle…', 'Ready'],
+    splash: ['Opening my-portfolio…', 'Indexing 15 projects…', 'Syncing Gradle…', 'Ready'],
     toastBuild: 'BUILD SUCCESSFUL: app launched on the emulator',
     toastCv: 'Downloading cv.pdf',
     noMatch: 'No matching file. Try "kt", "dart" or "cv".',
@@ -343,6 +343,56 @@
       dl.appendChild(dd);
     });
   }
+  var visitLabel = $('#peek-link span').textContent;
+  function setLink(a, p, attr) {
+    var url = p.getAttribute(attr);
+    a.hidden = !url;
+    if (!url) return;
+    a.href = url;
+    a.querySelector('span').textContent = p.getAttribute(attr + '-label') || visitLabel;
+  }
+
+  /* Mobile apps: their screens swipe inside a phone frame */
+  var track = $('#phone-track');
+  var shotIndex = 0;
+  function fillPhone(shots) {
+    track.innerHTML = '';
+    shots.forEach(function (s) {
+      var img = document.createElement('img');
+      img.src = s.getAttribute('data-shot');
+      img.alt = s.textContent;
+      track.appendChild(img);
+    });
+  }
+  function showCaption() {
+    var img = track.children[shotIndex];
+    if (img) $('#shot-cap').textContent = img.alt + '  ' + (shotIndex + 1) + '/' + track.children.length;
+  }
+  function goShot(i) {
+    var n = track.children.length;
+    if (!n) return;
+    shotIndex = (i + n) % n;
+    track.scrollTo({ left: track.children[shotIndex].offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+    showCaption();
+  }
+  var shotT;
+  track.addEventListener('scroll', function () {
+    clearTimeout(shotT);
+    shotT = setTimeout(function () {
+      if (!track.clientWidth) return;
+      shotIndex = Math.min(track.children.length - 1, Math.round(Math.abs(track.scrollLeft) / track.clientWidth));
+      showCaption();
+    }, 90);
+  }, { passive: true });
+  $('#shot-prev').addEventListener('click', function () { goShot(shotIndex - 1); });
+  $('#shot-next').addEventListener('click', function () { goShot(shotIndex + 1); });
+  $('#peek-app').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    e.stopPropagation();
+    goShot(shotIndex + ((e.key === 'ArrowRight') !== AR ? 1 : -1));
+  });
+
   function openPeek(i) {
     peekIndex = (i + projects.length) % projects.length;
     var p = projects[peekIndex];
@@ -352,15 +402,19 @@
     $('#peek-title').textContent = p.querySelector('.project-title').textContent;
     $('#peek-stack').textContent = p.querySelector('.project-stack').textContent;
     fillInfo(p);
-    var url = p.getAttribute('data-url');
-    $('#peek-link').hidden = !url;
-    if (url) $('#peek-link').href = url;
+    setLink($('#peek-link'), p, 'data-url');
+    setLink($('#peek-link2'), p, 'data-url2');
+    var shots = $$('[data-shot]', p);
+    $('#peek-img').hidden = shots.length > 0;
+    $('#peek-app').hidden = !shots.length;
+    fillPhone(shots);
     if (!peek.open) {
       if (peek.showModal) peek.showModal(); else peek.setAttribute('open', '');
     } else {
       peek.animate && peek.querySelector('.peek-body').animate([{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
     }
     peek.querySelector('.peek-body').scrollTop = 0;
+    if (shots.length) { track.scrollLeft = 0; shotIndex = 0; showCaption(); }
   }
   function closePeek() { if (peek.close) peek.close(); else peek.removeAttribute('open'); }
   $('#peek-close').addEventListener('click', closePeek);

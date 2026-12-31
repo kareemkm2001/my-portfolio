@@ -32,6 +32,8 @@ Live: https://kareemkm2001.github.io/my-portfolio/ ([Arabic](https://kareemkm200
 - اتضاف نظام الشروق الإداري https://admin.al-shroq.sa/ كمشروع رقم 12. صورته `images/alshroq-admin.jpg` متشال منها كل الأرقام.
 - اتضاف موقع عالم نبض https://www.nwit.com.sa/ كمشروع رقم 13، وصورته `images/nabd-nwit.jpg`.
 - اتضاف نظام عيادات نبض https://apps.thenabd.com.sa/ كمشروع رقم 14. صورته `images/nabd-clinics.jpg` من غير أسماء أو أعداد.
+- اتضاف قسم «تطبيقات موبايل منشورة»، وأول تطبيق فيه نبض الأسرة (مشروع رقم 15). شاشاته في `images/apps/` ومغطّى منها الاسم ورقم الجوال.
+- لإضافة تطبيق جديد: انسخ كارت `nabd_family.app` وغيّر الصور والنصوص، وكل سطر `data-shot` بيضيف شاشة جوه إطار الموبايل.
 
 النسخة اللي قبل التعديل ده رقمها `68f3403`.
 

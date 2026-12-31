@@ -82,7 +82,7 @@
                 <button class="tree-file" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
                 <button class="tree-file" data-goto="ai"><span class="fi fi-ts">TS</span>ai.config.ts</button>
               </div>
-              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">14</span></button>
+              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">15</span></button>
               <div class="tree-group" id="tree-projects"></div>
               <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>docs</button>
               <div class="tree-group">
@@ -148,7 +148,7 @@
                               <div class="app-chips"><span>Flutter</span><span>Kotlin</span><span>Microsoft 365</span><span>IT</span></div>
                             </div>
                             <div class="app-stats">
-                              <div><b>14</b><span>مشاريع</span></div>
+                              <div><b>15</b><span>مشاريع</span></div>
                               <div><b>2022</b><span>بداية العمل</span></div>
                             </div>
                             <a class="app-cta" href="mailto:kareemabunaga@gmail.com"><i class="fa-regular fa-envelope"></i> وظّفني</a>
@@ -362,6 +362,30 @@
                         <span data-info="role">أدرت النظام القائم وطوّرته ضمن عملي في Nabd Information Technology: تحديثات وتعديلات ودعم للباك إند حسب متطلبات العمل.</span>
                         <span data-info="tech">PHP | Laravel</span>
                         <span data-info="features">المواعيد | الاشتراكات والطلبات | الفواتير | التابعون ضمن حساب واحد | نسختان بالعربية والإنجليزية</span>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="project-group" data-reveal><h3>مشاريع تجارية: تطبيقات موبايل منشورة</h3><p>تطبيقات متاحة على Google Play وApp Store. افتح التطبيق وتنقّل بين شاشاته.</p></div>
+                  <div class="sites">
+                    <button class="project site site-main app" data-reveal data-file="nabd_family.app" data-lang="app" data-url="https://apps.apple.com/sa/app/id6747680605" data-url-label="App Store" data-url2="https://play.google.com/store/apps/details?id=com.nabd.client_application" data-url2-label="Google Play">
+                      <span class="project-bar" dir="ltr"><span class="fi fi-kt"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span>nabd_family.app</span>
+                      <span class="project-img phones" dir="ltr"><span class="phone is-front"><img src="images/apps/nabd-home.jpg" alt="" loading="lazy" /></span><span class="phone"><img src="images/apps/nabd-booking.jpg" alt="" loading="lazy" /></span><span class="phone"><img src="images/apps/nabd-appointments.jpg" alt="" loading="lazy" /></span></span>
+                      <span class="project-meta"><span class="project-title">تطبيق نبض الأسرة</span><span class="project-stack">Mobile App – Android, iOS</span></span>
+                      <span class="project-desc">تطبيق العملاء لمركز نبض الأسرة للاستشارات الأسرية. يختار منه العميل العيادة، ويحجز جلسته حضوريًا أو عن بُعد، ويتابع مواعيده واشتراكاته وفواتيره.</span>
+                      <span class="site-url" dir="ltr">App Store / Google Play</span>
+                      <span class="project-info" hidden>
+                        <span data-info="problem">يحتاج العملاء إلى طريقة سهلة للوصول إلى المختص وحجز الجلسات ودفع قيمتها ومتابعة ما حجزوه من الجوال.</span>
+                        <span data-info="role">بنيت تطبيق العملاء ضمن عملي في Nabd Information Technology.</span>
+                        <span data-info="tech">Android | iOS</span>
+                        <span data-info="features">العيادات والخدمات والأوقات المتاحة | جلسات حضورية وعن بُعد | المواعيد وطلبات الحجز | الاشتراكات ومتابعة الجلسات المتبقية | الفواتير والتابعون والإشعارات | إعداد الدخول بالبصمة</span>
+                        <span data-shot="images/apps/nabd-home.jpg">الرئيسية</span>
+                        <span data-shot="images/apps/nabd-booking.jpg">اختيار الموعد</span>
+                        <span data-shot="images/apps/nabd-appointments.jpg">المواعيد</span>
+                        <span data-shot="images/apps/nabd-subscriptions.jpg">الاشتراكات</span>
+                        <span data-shot="images/apps/nabd-subscription.jpg">تفاصيل الاشتراك</span>
+                        <span data-shot="images/apps/nabd-account.jpg">الحساب</span>
+                        <span data-shot="images/apps/nabd-onboarding.jpg">شاشات البداية</span>
+                        <span data-shot="images/apps/nabd-login.jpg">تسجيل الدخول</span>
                       </span>
                     </button>
                   </div>
@@ -763,11 +787,22 @@
       </div>
       <div class="peek-body">
         <img id="peek-img" alt="" />
+        <div class="peek-app" id="peek-app" hidden>
+          <div class="phone"><div class="phone-track" id="phone-track" tabindex="0" role="group" aria-label="شاشات التطبيق"></div></div>
+          <div class="phone-nav">
+            <button class="icon-btn" id="shot-prev" aria-label="الشاشة السابقة"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <span class="phone-cap" id="shot-cap" aria-live="polite"></span>
+            <button class="icon-btn" id="shot-next" aria-label="الشاشة التالية"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          </div>
+        </div>
         <div class="peek-text">
           <p class="peek-stack" id="peek-stack"></p>
           <h3 id="peek-title"></h3>
           <dl class="peek-info" id="peek-info"></dl>
-          <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden>زيارة الموقع<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          <div class="peek-links">
+            <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden><span>زيارة الموقع</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a class="btn btn-ghost peek-link" id="peek-link2" target="_blank" rel="noopener" hidden><span>Google Play</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          </div>
           <div class="peek-nav">
             <button class="btn btn-ghost" id="peek-prev"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>السابق</button>
             <button class="btn btn-ghost" id="peek-next">التالي<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
