@@ -82,7 +82,7 @@
                 <button class="tree-file" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
                 <button class="tree-file" data-goto="ai"><span class="fi fi-ts">TS</span>ai.config.ts</button>
               </div>
-              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">8</span></button>
+              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">11</span></button>
               <div class="tree-group" id="tree-projects"></div>
               <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>docs</button>
               <div class="tree-group">
@@ -148,7 +148,7 @@
                               <div class="app-chips"><span>Flutter</span><span>Kotlin</span><span>Laravel</span><span>AI</span></div>
                             </div>
                             <div class="app-stats">
-                              <div><b>8</b><span>projects</span></div>
+                              <div><b>11</b><span>projects</span></div>
                               <div><b>2022</b><span>building since</span></div>
                             </div>
                             <a class="app-cta" href="mailto:kareemabunaga@gmail.com"><i class="fa-regular fa-envelope"></i> Hire me</a>
@@ -283,7 +283,32 @@
                     <h2 class="file-title">Portfolio</h2>
                     <p class="file-sub"><span class="c">// A collection of projects I've worked on. Open one to read more.</span></p>
                   </header>
-                  <div class="projects" id="projects">
+                  <div class="project-group" data-reveal><h3>Al Shroq websites</h3><p>Three sites for one company: a main portal that leads to the contracting and technology sites.</p></div>
+                  <div class="sites" id="projects">
+                    <button class="project site site-main" data-reveal data-file="al_shroq.html" data-lang="html" data-url="https://al-shroq.sa/">
+                      <span class="project-bar"><span class="fi fi-html">H</span>al_shroq.html</span>
+                      <span class="project-img"><img src="images/alshroq-main.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Al Shroq Main Portal</span><span class="project-stack">Web – JavaScript, WebGL2</span></span>
+                      <span class="project-desc">The main gateway for Al Shroq Limited in Riyadh, leading visitors to its contracting and technology sites. The animated city, the logo and the transition between the two fields are drawn live in WebGL and move with the scroll. Available in Arabic and English.</span>
+                      <span class="site-url" dir="ltr">al-shroq.sa</span>
+                    </button>
+                    <button class="project site" data-reveal data-file="al_shroq_con.html" data-lang="html" data-url="https://con.al-shroq.sa/">
+                      <span class="project-bar"><span class="fi fi-html">H</span>al_shroq_con.html</span>
+                      <span class="project-img"><img src="images/alshroq-con.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Al Shroq Contracting</span><span class="project-stack">Web – HTML, CSS, JavaScript</span></span>
+                      <span class="project-desc">The website of Al Shroq’s contracting division, with a page for every service, sector and project on its record. It includes a filterable project list, company credentials and an inquiry form, in Arabic and English.</span>
+                      <span class="site-url" dir="ltr">con.al-shroq.sa</span>
+                    </button>
+                    <button class="project site" data-reveal data-file="al_shroq_tech.html" data-lang="html" data-url="https://tech.al-shroq.sa/">
+                      <span class="project-bar"><span class="fi fi-html">H</span>al_shroq_tech.html</span>
+                      <span class="project-img"><img src="images/alshroq-tech.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">Al Shroq Technology</span><span class="project-stack">Web – HTML, CSS, JavaScript</span></span>
+                      <span class="project-desc">The website of Al Shroq’s technology division, covering telecom, IT and cybersecurity. It presents six service lines with a page for each, the way the team works and a request form, in Arabic and English.</span>
+                      <span class="site-url" dir="ltr">tech.al-shroq.sa</span>
+                    </button>
+                  </div>
+                  <div class="project-group" data-reveal><h3>Apps</h3></div>
+                  <div class="projects">
                     <button class="project" data-reveal data-file="stylish_app.dart" data-lang="dart">
                       <span class="project-bar"><span class="fi fi-dart">D</span>stylish_app.dart</span>
                       <span class="project-img"><img src="images/project1.png" alt="" loading="lazy" /></span>
@@ -643,6 +668,7 @@
           <p class="peek-stack" id="peek-stack"></p>
           <h3 id="peek-title"></h3>
           <p id="peek-desc"></p>
+          <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden>Visit site<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
           <div class="peek-nav">
             <button class="btn btn-ghost" id="peek-prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Previous</button>
             <button class="btn btn-ghost" id="peek-next">Next<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>

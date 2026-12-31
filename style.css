@@ -324,6 +324,7 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .fi-kt { background: linear-gradient(135deg, #7f52ff, #e44857); }
 .fi-json { background: #c99a1e; font-size: 8px; }
 .fi-dart { background: #0b74c4; }
+.fi-html { background: #d5441c; }
 .fi-git { background: #e2583e; }
 .fi-yaml { background: #c9334a; }
 .fi-pdf { background: #b3261e; }
@@ -708,6 +709,24 @@ body.is-ready .ide { opacity: 1; transform: none; }
 }
 .project:hover .project-desc, .project:focus-visible .project-desc { opacity: 1; transform: none; }
 
+/* Al Shroq websites: one portal on top, the two sites it leads to below */
+.project-group { margin: 0 0 18px; }
+.sites + .project-group { margin-top: 44px; }
+.project-group h3 { font: 700 20px/1.3 var(--mono); letter-spacing: -0.02em; color: var(--fg); }
+.project-group p { margin-top: 4px; max-width: 70ch; color: var(--fg-dim); }
+[dir="rtl"] .project-group h3 { font-family: "Cairo", var(--sans); letter-spacing: 0; }
+.sites { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.site .project-desc { position: static; aspect-ratio: auto; opacity: 1; transform: none; background: none; color: var(--fg-dim); font-size: 13.5px; padding: 0 16px 14px; display: block; overflow: visible; }
+.site .project-meta { padding: 16px 16px 10px; }
+.site .project-title { font-size: 18px; }
+.site-url { margin-top: auto; padding: 0 16px 18px; font: 12.5px var(--mono); color: var(--fg); }
+[dir="rtl"] .site, [dir="rtl"] .site .site-url { text-align: right; }
+.site-main { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: 34px auto 1fr auto; }
+.site-main .project-bar { grid-column: 1 / -1; }
+.site-main .project-img { grid-row: 2 / -1; }
+.site-main .project-meta { padding-top: 24px; }
+.site-main .project-title { font-size: 24px; }
+
 /* ---------- about.log ---------- */
 .gitlog { position: relative; max-width: 900px; padding-left: 34px; }
 .gitlog::before {
@@ -948,6 +967,8 @@ body.is-ready .ide { opacity: 1; transform: none; }
 .peek-stack { font: 12.5px var(--mono); color: var(--t); }
 .peek-text h3 { font: 800 28px/1.1 var(--mono); letter-spacing: -0.04em; }
 .peek-text p:not(.peek-stack) { color: var(--fg-dim); }
+.peek-link { align-self: flex-start; }
+.peek-link[hidden] { display: none; }
 .peek-nav { display: flex; gap: 10px; margin-top: auto; padding-top: 10px; }
 .peek-nav .btn { height: 38px; padding: 0 14px; font-size: 12.5px; }
 
@@ -1012,6 +1033,10 @@ body.is-ready .ide { opacity: 1; transform: none; }
   .panel { height: 180px; }
   .hide-sm { display: none; }
   .projects { grid-template-columns: 1fr; }
+  .sites { grid-template-columns: 1fr; }
+  .site-main { display: flex; }
+  .site-main .project-meta { padding-top: 16px; }
+  .site-main .project-title { font-size: 20px; }
   .project-desc { position: static; aspect-ratio: auto; opacity: 1; transform: none; background: none; color: var(--fg-dim); padding: 0 14px 16px; -webkit-line-clamp: 3; }
   .skill-body { padding-left: 0; }
   .toast { left: 16px; right: 16px; max-width: none; }

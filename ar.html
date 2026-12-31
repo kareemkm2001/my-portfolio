@@ -82,7 +82,7 @@
                 <button class="tree-file" data-goto="skills"><span class="fi fi-json">{}</span>skills.json</button>
                 <button class="tree-file" data-goto="ai"><span class="fi fi-ts">TS</span>ai.config.ts</button>
               </div>
-              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">8</span></button>
+              <button class="tree-folder is-open" data-folder data-goto="portfolio" aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>projects<span class="tree-count">11</span></button>
               <div class="tree-group" id="tree-projects"></div>
               <button class="tree-folder is-open" data-folder aria-expanded="true"><i class="fa-solid fa-chevron-down chev"></i>docs</button>
               <div class="tree-group">
@@ -148,7 +148,7 @@
                               <div class="app-chips"><span>Flutter</span><span>Kotlin</span><span>Laravel</span><span>AI</span></div>
                             </div>
                             <div class="app-stats">
-                              <div><b>8</b><span>مشاريع</span></div>
+                              <div><b>11</b><span>مشاريع</span></div>
                               <div><b>2022</b><span>بداية العمل</span></div>
                             </div>
                             <a class="app-cta" href="mailto:kareemabunaga@gmail.com"><i class="fa-regular fa-envelope"></i> وظّفني</a>
@@ -283,7 +283,32 @@
                     <h2 class="file-title">المشاريع</h2>
                     <p class="file-sub"><span class="c">// مجموعة من المشاريع التي عملت عليها. افتح أي مشروع لقراءة التفاصيل.</span></p>
                   </header>
-                  <div class="projects" id="projects">
+                  <div class="project-group" data-reveal><h3>مواقع الشروق</h3><p>ثلاثة مواقع لشركة واحدة: بوابة رئيسية توصل الزائر إلى موقع المقاولات وموقع التقنية.</p></div>
+                  <div class="sites" id="projects">
+                    <button class="project site site-main" data-reveal data-file="al_shroq.html" data-lang="html" data-url="https://al-shroq.sa/">
+                      <span class="project-bar" dir="ltr"><span class="fi fi-html">H</span>al_shroq.html</span>
+                      <span class="project-img"><img src="images/alshroq-main.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">موقع الشروق الرئيسي</span><span class="project-stack">Web – JavaScript, WebGL2</span></span>
+                      <span class="project-desc">البوابة الرئيسية لشركة الشروق المحدودة في الرياض، وتوجّه الزائر إلى موقعي المقاولات والتقنية. المدينة المتحركة والشعار والانتقال بين المجالين مرسومة مباشرة بتقنية WebGL وتتحرك مع التمرير. متاحة بالعربية والإنجليزية.</span>
+                      <span class="site-url" dir="ltr">al-shroq.sa</span>
+                    </button>
+                    <button class="project site" data-reveal data-file="al_shroq_con.html" data-lang="html" data-url="https://con.al-shroq.sa/">
+                      <span class="project-bar" dir="ltr"><span class="fi fi-html">H</span>al_shroq_con.html</span>
+                      <span class="project-img"><img src="images/alshroq-con.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">الشروق للمقاولات</span><span class="project-stack">Web – HTML, CSS, JavaScript</span></span>
+                      <span class="project-desc">موقع قسم المقاولات في الشروق، وفيه صفحة لكل خدمة وقطاع ومشروع في سجل الشركة. يضم قائمة مشاريع قابلة للتصفية والاعتمادات ونموذج استفسار، بالعربية والإنجليزية.</span>
+                      <span class="site-url" dir="ltr">con.al-shroq.sa</span>
+                    </button>
+                    <button class="project site" data-reveal data-file="al_shroq_tech.html" data-lang="html" data-url="https://tech.al-shroq.sa/">
+                      <span class="project-bar" dir="ltr"><span class="fi fi-html">H</span>al_shroq_tech.html</span>
+                      <span class="project-img"><img src="images/alshroq-tech.jpg" alt="" loading="lazy" /></span>
+                      <span class="project-meta"><span class="project-title">الشروق التقنية</span><span class="project-stack">Web – HTML, CSS, JavaScript</span></span>
+                      <span class="project-desc">موقع القسم التقني في الشروق للاتصالات وتقنية المعلومات والأمن السيبراني. يعرض ستة مجالات لكل منها صفحة، وطريقة العمل ونموذج طلب، بالعربية والإنجليزية.</span>
+                      <span class="site-url" dir="ltr">tech.al-shroq.sa</span>
+                    </button>
+                  </div>
+                  <div class="project-group" data-reveal><h3>تطبيقات</h3></div>
+                  <div class="projects">
                     <button class="project" data-reveal data-file="stylish_app.dart" data-lang="dart">
                       <span class="project-bar" dir="ltr"><span class="fi fi-dart">D</span>stylish_app.dart</span>
                       <span class="project-img"><img src="images/project1.png" alt="" loading="lazy" /></span>
@@ -643,6 +668,7 @@
           <p class="peek-stack" id="peek-stack"></p>
           <h3 id="peek-title"></h3>
           <p id="peek-desc"></p>
+          <a class="btn btn-primary peek-link" id="peek-link" target="_blank" rel="noopener" hidden>زيارة الموقع<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
           <div class="peek-nav">
             <button class="btn btn-ghost" id="peek-prev"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>السابق</button>
             <button class="btn btn-ghost" id="peek-next">التالي<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>

@@ -16,7 +16,7 @@
   var AR = document.documentElement.lang === 'ar';
   var RTL = document.documentElement.dir === 'rtl';
   var T = AR ? {
-    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 8 مشاريع…', 'مزامنة Gradle…', 'جاهز'],
+    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 11 مشروعًا…', 'مزامنة Gradle…', 'جاهز'],
     installing: 'جارٍ تثبيت KareemMustafa.apk على محاكي Pixel…',
     launched: 'تم تشغيل التطبيق. اكتب help لتستكشف المعرض من هنا.',
     toastBuild: 'تم البناء بنجاح: التطبيق يعمل على المحاكي',
@@ -49,7 +49,7 @@
     sudo: 'محاولة جيدة. الصلاحية متاحة فقط لـ: sudo hire-me',
     notFound: function (c) { return 'الأمر غير موجود: ' + c + '. اكتب help لعرض الأوامر.'; }
   } : {
-    splash: ['Opening my-portfolio…', 'Indexing 8 projects…', 'Syncing Gradle…', 'Ready'],
+    splash: ['Opening my-portfolio…', 'Indexing 11 projects…', 'Syncing Gradle…', 'Ready'],
     installing: 'Installing KareemMustafa.apk on Pixel emulator…',
     launched: 'App launched. Type help to explore this portfolio from here.',
     toastBuild: 'BUILD SUCCESSFUL: app launched on the emulator',
@@ -417,6 +417,9 @@
     $('#peek-title').textContent = p.querySelector('.project-title').textContent;
     $('#peek-stack').textContent = p.querySelector('.project-stack').textContent;
     $('#peek-desc').textContent = p.querySelector('.project-desc').textContent;
+    var url = p.getAttribute('data-url');
+    $('#peek-link').hidden = !url;
+    if (url) $('#peek-link').href = url;
     if (!peek.open) {
       if (peek.showModal) peek.showModal(); else peek.setAttribute('open', '');
     } else {
