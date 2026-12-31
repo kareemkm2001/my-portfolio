@@ -15,7 +15,7 @@
   var AR = document.documentElement.lang === 'ar';
   var RTL = document.documentElement.dir === 'rtl';
   var T = AR ? {
-    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 11 مشروعًا…', 'مزامنة Gradle…', 'جاهز'],
+    splash: ['جارٍ فتح my-portfolio…', 'فهرسة 12 مشروعًا…', 'مزامنة Gradle…', 'جاهز'],
     toastBuild: 'تم البناء بنجاح: التطبيق يعمل على المحاكي',
     toastCv: 'جارٍ تحميل السيرة الذاتية',
     noMatch: 'لا يوجد ملف مطابق. جرّب "kt" أو "dart" أو "cv".',
@@ -24,7 +24,7 @@
     actLang: ['> English version', 'EN'],
     info: { overview: 'فكرة المشروع', problem: 'المشكلة التي يحلها', role: 'دوري في المشروع', tech: 'التقنيات', features: 'أهم الوظائف' }
   } : {
-    splash: ['Opening my-portfolio…', 'Indexing 11 projects…', 'Syncing Gradle…', 'Ready'],
+    splash: ['Opening my-portfolio…', 'Indexing 12 projects…', 'Syncing Gradle…', 'Ready'],
     toastBuild: 'BUILD SUCCESSFUL: app launched on the emulator',
     toastCv: 'Downloading cv.pdf',
     noMatch: 'No matching file. Try "kt", "dart" or "cv".',
